@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, Mail } from "lucide-react";
+import { ArrowRight, Check, Loader2, Mail } from "lucide-react";
 import { joinWaitlist, type JoinWaitlistResult } from "@/lib/waitlist.functions";
-import { DepositStep } from "./DepositStep";
 import { PERSONA_LABELS, PERSONAS, type Persona } from "@/lib/waitlist/types";
 
 const OFFERED_PERSONAS = PERSONAS.filter((persona) => persona !== "unspecified");
@@ -52,7 +51,7 @@ export function WaitlistForm({
 }: {
   source?: "waitlist" | "holodock" | "footer";
   askPersona?: boolean;
-  /** Offer the refundable reservation deposit once the address is on the list. */
+  /** Point to the separate /reserve deposit page once the address is on the list. */
   withDeposit?: boolean;
 }) {
   const [email, setEmail] = useState("");
@@ -90,7 +89,15 @@ export function WaitlistForm({
             : "You're on the list"}
         </p>
         <p className="mt-4 text-sm leading-relaxed text-ash">{RESULT_COPY[mutation.data.state]}</p>
-        {withDeposit && mutation.data.state !== "blocked" && <DepositStep email={email.trim()} />}
+        {withDeposit && mutation.data.state !== "blocked" && (
+          <a
+            href={`/reserve?email=${encodeURIComponent(email.trim())}`}
+            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-light"
+          >
+            Want to hold a unit? Reserve with a refundable deposit
+            <ArrowRight className="size-4" />
+          </a>
+        )}
       </div>
     );
   }
