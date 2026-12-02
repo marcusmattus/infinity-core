@@ -54,9 +54,16 @@ function HoloDockPage() {
     <div className="min-h-screen bg-background">
       <PageHeader />
 
-      <main>
+      <main className="pt-16">
+        <a
+          href="/pod"
+          className="block border-b border-border bg-void py-2.5 text-center text-[0.8125rem] font-semibold text-white transition-colors hover:text-blue-light"
+        >
+          Meet the HoloDock Pod: standalone, Bluetooth, Nova inside →
+        </a>
+
         {/* Hero. */}
-        <section className="relative overflow-hidden border-b border-border pt-16">
+        <section className="relative overflow-hidden border-b border-border">
           <div
             className="blueprint-fade pointer-events-none absolute inset-0 opacity-50"
             aria-hidden

@@ -299,6 +299,12 @@ export function HoloDockPanel() {
                 Explore the teardown
               </a>
             </div>
+            <a
+              href="/pod"
+              className="mt-5 inline-block text-sm font-semibold text-blue-light underline-offset-4 hover:underline"
+            >
+              New: meet the HoloDock Pod, with Nova inside →
+            </a>
           </div>
 
           <DockIllustration />
