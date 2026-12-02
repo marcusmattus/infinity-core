@@ -1,5 +1,6 @@
 import type React from "react";
 import { Box, Code2, Crosshair, Smartphone, type LucideIcon } from "lucide-react";
+import infinityOneDevice from "@/assets/infinity-1-device.jpg";
 import { InfinityMark } from "@/components/infinity/Wordmark";
 import { Reveal } from "@/components/infinity/Reveal";
 import { CONTACT_MAILTO, SITE } from "@/lib/site";
@@ -141,126 +142,6 @@ const SPECS: Array<[string, string]> = [
   ["Connects", "USB-C"],
 ];
 
-/** Phone + dock line drawing. The dock carries the two-loop mark; the light is blue. */
-function DockIllustration() {
-  const nodes = [
-    [140, 92],
-    [140, 128],
-    [140, 164],
-    [180, 82],
-    [300, 82],
-    [366, 92],
-    [366, 128],
-    [366, 164],
-    [210, 176],
-    [300, 176],
-  ];
-  return (
-    <svg
-      viewBox="0 0 400 260"
-      className="h-auto w-full"
-      role="img"
-      aria-label="A phone connected to HoloDock by a USB-C cable"
-    >
-      <defs>
-        <radialGradient id="dock-halo" cx="0.62" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="var(--color-blue-deep)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--color-blue-deep)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x="60" y="0" width="340" height="260" fill="url(#dock-halo)" />
-
-      {/* light lines rising from the dock */}
-      {[
-        [228, 70, 200, 10],
-        [253, 70, 253, 0],
-        [278, 70, 306, 10],
-      ].map(([x1, y1, x2, y2]) => (
-        <line
-          key={x1}
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
-          stroke="var(--color-blue-light)"
-          strokeOpacity="0.7"
-          strokeWidth="1.2"
-        />
-      ))}
-
-      {/* phone */}
-      <rect
-        x="6"
-        y="54"
-        width="64"
-        height="134"
-        rx="12"
-        fill="var(--color-void)"
-        stroke="var(--color-graphite)"
-        strokeWidth="2"
-      />
-      <rect x="28" y="62" width="20" height="4" rx="2" fill="var(--color-graphite)" />
-      <path
-        d="M38 188c0 18 20 26 44 22s26-20 30-30"
-        fill="none"
-        stroke="var(--color-ash)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-
-      {/* dock */}
-      <rect
-        x="118"
-        y="70"
-        width="270"
-        height="116"
-        rx="40"
-        fill="var(--color-void)"
-        stroke="var(--color-graphite)"
-        strokeWidth="2"
-      />
-      {nodes.map(([cx, cy], index) => (
-        <circle
-          key={`${cx}-${cy}`}
-          cx={cx}
-          cy={cy}
-          r="2.6"
-          fill={index % 3 === 0 ? "var(--color-gold)" : "var(--color-blue-light)"}
-        />
-      ))}
-      <g transform="translate(168 88) scale(1.7)">
-        <InfinityMarkPaths />
-      </g>
-    </svg>
-  );
-}
-
-/** The mark's raw paths, for embedding inside another SVG. */
-function InfinityMarkPaths() {
-  return (
-    <>
-      <path
-        d="M42.5 24C36.2 13.8 30.9 6.6 23.2 6.6 14 6.6 6.5 14.4 6.5 24s7.5 17.4 16.7 17.4c7.7 0 13-7.2 19.3-17.4Z"
-        fill="none"
-        stroke="var(--color-gold)"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M57.5 24c6.3-10.2 11.6-17.4 19.3-17.4 9.2 0 16.7 7.8 16.7 17.4s-7.5 17.4-16.7 17.4c-7.7 0-13-7.2-19.3-17.4Z"
-        fill="none"
-        stroke="var(--color-blue)"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M50 11.5 53 21 62.5 24 53 27 50 36.5 47 27 37.5 24 47 21Z"
-        fill="var(--color-white)"
-      />
-    </>
-  );
-}
-
 export function HoloDockPanel() {
   return (
     <section id="holodock" className="py-12 sm:py-16">
@@ -307,7 +188,18 @@ export function HoloDockPanel() {
             </a>
           </div>
 
-          <DockIllustration />
+          {/* Portrait render, bounded so the panel keeps the proportions the
+              landscape line drawing gave it. */}
+          <div className="flex justify-center">
+            <img
+              src={infinityOneDevice}
+              alt="The HoloDock handheld unit stood upright against black, a teal projection beam fanning out from the lens ring at its top"
+              width={1024}
+              height={1280}
+              loading="lazy"
+              className="h-auto w-full max-w-[17rem] rounded-[18px]"
+            />
+          </div>
         </Reveal>
       </div>
     </section>
