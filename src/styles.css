@@ -439,3 +439,57 @@
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------- nova */
+
+/*
+ * Nova — the HoloDock Pod's scope. The site already runs on these colours;
+ * the block pins them on /pod so the Pod page keeps its look if the rest of
+ * the site moves. Gold and blue still never share a gradient here.
+ */
+.theme-nova {
+  --void: #09090b;
+  --carbon: #131317;
+  --graphite: #26262c;
+  --white: #fafaf7;
+  --mist: #d9d9de;
+  --ash: #a3a3ab;
+  --gold-light: #f6d98b;
+  --gold: #e8b84a;
+  --gold-deep: #b9852a;
+  --blue-light: #5b8cff;
+  --blue: #2f6bff;
+  --blue-deep: #1b45c9;
+
+  --background: #09090b;
+  --surface: #131317;
+  --card: #131317;
+  --popover: #131317;
+  --elevated: #1a1a1f;
+  --muted: #1a1a1f;
+  --secondary: #1a1a1f;
+  --border: #26262c;
+  --input: #26262c;
+  --foreground: #fafaf7;
+  --card-foreground: #fafaf7;
+  --popover-foreground: #fafaf7;
+  --secondary-foreground: #fafaf7;
+  --muted-foreground: #a3a3ab;
+  --primary: #e8b84a;
+  --primary-foreground: #09090b;
+  --ring: #5b8cff;
+  --accent: #1b45c9;
+  --accent-foreground: #fafaf7;
+  --electric: #5b8cff;
+  --violet: #1b45c9;
+  --gradient-infinity: var(--gradient-gold);
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Visible blue focus ring on every control inside the Pod page. */
+.theme-nova :where(a, button, input, [role="tab"], [role="radio"], [tabindex]):focus-visible {
+  outline: 2px solid var(--blue-light);
+  outline-offset: 3px;
+}

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as PodRouteImport } from './routes/pod'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
 import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
 import { Route as StudioWaitlistRouteImport } from './routes/studio.waitlist'
@@ -33,6 +34,11 @@ const HolodockRoute = HolodockRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodRoute = PodRouteImport.update({
+  id: '/pod',
+  path: '/pod',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReserveIndexRoute = ReserveIndexRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/holodock'
     | '/platform'
+    | '/pod'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/holodock'
     | '/platform'
+    | '/pod'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/holodock'
     | '/platform'
+    | '/pod'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HolodockRoute: typeof HolodockRoute
   PlatformRoute: typeof PlatformRoute
+  PodRoute: typeof PodRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
   WaitlistConfirmedRoute: typeof WaitlistConfirmedRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pod': {
+      id: '/pod'
+      path: '/pod'
+      fullPath: '/pod'
+      preLoaderRoute: typeof PodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reserve/': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HolodockRoute: HolodockRoute,
   PlatformRoute: PlatformRoute,
+  PodRoute: PodRoute,
   ReserveThanksRoute: ReserveThanksRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
   WaitlistConfirmedRoute: WaitlistConfirmedRoute,

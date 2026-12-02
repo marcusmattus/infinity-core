@@ -6,6 +6,7 @@ import { CONTACT_MAILTO } from "@/lib/site";
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "#platform", label: "Platform" },
   { href: "#holodock", label: "HoloDock" },
+  { href: "/pod", label: "Pod" },
   { href: "#pillars", label: "Pillars" },
   { href: "#waitlist", label: "Waitlist" },
   { href: "#company", label: "Company" },
@@ -42,7 +43,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
           {LINKS.map((link) => (
             <a
               key={link.href}
-              href={`${base}${link.href}`}
+              href={link.href.startsWith("/") ? link.href : `${base}${link.href}`}
               className="text-[0.8125rem] font-semibold text-white transition-colors hover:text-blue-light"
             >
               {link.label}
@@ -80,7 +81,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
           {LINKS.map((link) => (
             <li key={link.href}>
               <a
-                href={`${base}${link.href}`}
+                href={link.href.startsWith("/") ? link.href : `${base}${link.href}`}
                 onClick={() => setOpen(false)}
                 className="block border-b border-graphite py-4 text-sm font-semibold text-white"
               >
