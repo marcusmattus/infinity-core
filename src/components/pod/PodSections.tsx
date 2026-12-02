@@ -315,14 +315,14 @@ export function PodInside() {
             standfirst="From the sapphire-windowed cap down to the Qi2 coil, everything stacks on one axis."
           />
         </Reveal>
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <Reveal>
             <PodImg
               shot="pod-exploded"
               alt="Exploded view of the HoloDock Pod showing its seven layers stacked on one axis. Render."
-              ratio={4 / 3}
+              ratio={4 / 5}
               sizes="(min-width: 1024px) 60vw, 100vw"
-              className="rounded-[22px] border border-graphite"
+              className="mx-auto max-w-md rounded-[22px] border border-graphite"
             />
           </Reveal>
           <Reveal delay={80}>
@@ -541,14 +541,14 @@ export function PodMat() {
 export function PodApp() {
   return (
     <section className="border-b border-graphite py-20 lg:py-28">
-      <div className="shell-brand grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+      <div className="shell-brand grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16">
         <Reveal>
           <PodImg
             shot="pod-app"
             alt="The InfinityID app paired with a HoloDock Pod, showing the Talk to Nova button. Render."
-            ratio={4 / 5}
+            ratio={16 / 9}
             sizes="(min-width: 1024px) 45vw, 100vw"
-            className="mx-auto max-w-md rounded-[22px] border border-graphite"
+            className="rounded-[22px] border border-graphite"
           />
         </Reveal>
         <Reveal delay={80}>
