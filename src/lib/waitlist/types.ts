@@ -80,7 +80,24 @@ export type WaitlistStats = {
   byStatus: Record<SubscriberStatus, number>;
   byPersona: Record<Persona, number>;
   last7Days: number;
+  /** Confirmed subscribers who arrived through someone's referral link. */
+  referred: number;
+  /** Signups by utm_source, falling back to the form they used. Top 25. */
+  bySource: Record<string, number>;
 };
+
+export type TopReferrer = { email: string; referralCode: string; referrals: number };
+
+/** A confirmed subscriber's place in the queue, as shown on their status page. */
+export type Standing = {
+  position: number;
+  total: number;
+  referrals: number;
+  shareUrl: string;
+};
+
+/** Referral codes are 8 lowercase hex characters. */
+export const REFERRAL_CODE_PATTERN = /^[0-9a-f]{8}$/;
 
 export type BroadcastSummary = {
   id: string;

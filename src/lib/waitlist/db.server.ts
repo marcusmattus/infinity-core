@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Deployment, EventDetail, Persona, SubscriberStatus } from "./types";
 
 /**
- * Hand-written row types for the four waitlist tables.
+ * Hand-written row and function types for the waitlist tables.
  *
  * `src/integrations/supabase/types.ts` is generated and only knows about
  * `dev_leads`; rather than edit a generated file by hand, the admin client is
@@ -30,6 +30,12 @@ export type SubscriberRow = {
   utm: Record<string, string>;
   referrer: string | null;
   access_key: string | null;
+  /** Their share code: /waitlist?ref=<code>. */
+  referral_code: string;
+  /** Who referred them, if anyone. Credited only once they confirm. */
+  referred_by: string | null;
+  /** Salted hash of the signup IP, kept only for the hourly signup limit. */
+  signup_ip_hash: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -54,6 +60,9 @@ export type BroadcastRow = {
   failed_count: number;
   created_at: string;
   sent_at: string | null;
+  /** How far a batched send has got: the last (created_at, id) reached. */
+  cursor_created_at: string | null;
+  cursor_id: string | null;
 };
 
 export type DeliveryRow = {
@@ -94,7 +103,32 @@ export type WaitlistDatabase = {
       >;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      waitlist_standing: {
+        Args: { p_subscriber_id: string };
+        Returns: Array<{ queue_position: number; queue_total: number; referrals: number }>;
+      };
+      waitlist_top_referrers: {
+        Args: { p_limit?: number };
+        Returns: Array<{
+          subscriber_id: string;
+          email: string;
+          referral_code: string;
+          referrals: number;
+        }>;
+      };
+      waitlist_stats: {
+        Args: Record<string, never>;
+        Returns: {
+          total: number;
+          last7Days: number;
+          referred: number;
+          byStatus: Record<string, number>;
+          byPersona: Record<string, number>;
+          bySource: Record<string, number>;
+        };
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

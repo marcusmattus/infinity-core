@@ -126,38 +126,50 @@ export function confirmEmail(config: WaitlistConfig, href: string): RenderedEmai
   };
 }
 
-export function welcomeEmail(config: WaitlistConfig, unsubscribeHref: string): RenderedEmail {
-  const bodyHtml = renderBodyHtml(
-    [
-      "You are on the list. Here is what that means in practice:",
-      "- **Dev kit** — you hear before general availability, with the hardware timeline as it firms up.",
-      "- **SpatialOS SDK** — simulator access first, so you can build before a dock reaches your desk.",
-      "- **MCP Gateway** — when the gateway opens to outside servers, you get the connection details.",
-      "No drip sequence and no weekly newsletter. You will hear from us when something actually ships.",
-      `In the meantime, the device teardown is live: [explore the HoloDock](${config.siteUrl}/holodock).`,
-    ].join("\n\n"),
-    ACCENT,
-  );
+export function welcomeEmail(
+  config: WaitlistConfig,
+  {
+    unsubscribeHref,
+    shareUrl,
+    statusHref,
+    position,
+  }: {
+    unsubscribeHref: string;
+    /** Their personal referral link. */
+    shareUrl: string;
+    /** Their status page: position and confirmed referrals. */
+    statusHref: string;
+    /** Place in the queue at the moment they confirmed, when known. */
+    position: number | null;
+  },
+): RenderedEmail {
+  const place = position ? `You are **#${position.toLocaleString("en-GB")}** in the queue.` : null;
+  const lines = [
+    ...(place ? [place] : []),
+    "First units and first SDK seats go out in queue order. People with more confirmed referrals go first, so the fastest way up is to share your link:",
+    `[${shareUrl}](${shareUrl})`,
+    "A friend counts once they confirm their own address. You can check your place any time on [your status page](" +
+      statusHref +
+      ").",
+    "What you will hear about, and nothing else:",
+    "- **Dev kit** — before general availability, with the hardware timeline as it firms up.",
+    "- **SpatialOS SDK** — simulator access first, so you can build before a dock reaches your desk.",
+    "- **MCP Gateway** — connection details when it opens to outside servers.",
+  ];
 
   return {
-    subject: "You're on the HoloDock waitlist",
+    subject: position
+      ? `You're #${position.toLocaleString("en-GB")} on the HoloDock waitlist`
+      : "You're on the HoloDock waitlist",
     html: shell({
       config,
-      preheader: "Confirmed. Here is what you will hear about, and when.",
+      preheader: "Confirmed. Share your link to move up the queue.",
       heading: "You're on the list",
-      bodyHtml,
-      cta: { label: "Explore the HoloDock", href: `${config.siteUrl}/holodock` },
+      bodyHtml: renderBodyHtml(lines.join("\n\n"), ACCENT),
+      cta: { label: "Share your link", href: statusHref },
       unsubscribeHref,
     }),
-    text: `${renderBodyText(
-      [
-        "You are on the list. Here is what that means in practice:",
-        "- Dev kit — you hear before general availability.",
-        "- SpatialOS SDK — simulator access first.",
-        "- MCP Gateway — connection details when it opens.",
-        "No drip sequence and no weekly newsletter. You will hear from us when something actually ships.",
-      ].join("\n\n"),
-    )}\n\nExplore the HoloDock: ${config.siteUrl}/holodock\n\nUnsubscribe: ${unsubscribeHref}\n`,
+    text: `${renderBodyText(lines.join("\n\n"))}\n\nYour link: ${shareUrl}\nYour status: ${statusHref}\n\nUnsubscribe: ${unsubscribeHref}\n`,
   };
 }
 

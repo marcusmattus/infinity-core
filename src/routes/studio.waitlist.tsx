@@ -6,7 +6,11 @@ import { Download, KeyRound, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/infinity/PageHeader";
 import { BroadcastComposer } from "@/components/waitlist/studio/BroadcastComposer";
 import { SubscriberTable } from "@/components/waitlist/studio/SubscriberTable";
-import { exportWaitlistCsv, waitlistOverview } from "@/lib/waitlist.functions";
+import {
+  continueWaitlistUpdate,
+  exportWaitlistCsv,
+  waitlistOverview,
+} from "@/lib/waitlist.functions";
 import {
   PERSONAS,
   PERSONA_LABELS,
@@ -28,6 +32,47 @@ export const Route = createFileRoute("/studio/waitlist")({
 });
 
 const TOKEN_KEY = "infinityid.waitlist.token";
+
+/** The launch goal the growth plan is built around. */
+const SIGNUP_GOAL = 10_000;
+
+/** Carries on a broadcast whose sending tab closed before the last batch. */
+function ResumeBroadcast({
+  token,
+  broadcastId,
+  onDone,
+}: {
+  token: string;
+  broadcastId: string;
+  onDone: () => void;
+}) {
+  const continueFn = useServerFn(continueWaitlistUpdate);
+  const [sent, setSent] = useState<number | null>(null);
+  const resume = useMutation({
+    mutationFn: async () => {
+      let result = await continueFn({ data: { token, broadcastId } });
+      setSent(result.sent + result.failed);
+      while (!result.done) {
+        result = await continueFn({ data: { token, broadcastId } });
+        setSent(result.sent + result.failed);
+      }
+      return result;
+    },
+    onSettled: onDone,
+  });
+
+  return (
+    <button
+      type="button"
+      disabled={resume.isPending}
+      onClick={() => resume.mutate()}
+      className="label-mono flex items-center gap-2 border border-border px-3 py-1.5 text-steel transition-colors hover:border-electric hover:text-electric disabled:opacity-40"
+    >
+      {resume.isPending && <Loader2 className="size-3.5 animate-spin" />}
+      {resume.isPending ? `Sending… ${sent ?? 0}` : "Resume"}
+    </button>
+  );
+}
 
 /**
  * The CRM surface: who joined, what happened to them, and the composer that
@@ -192,6 +237,11 @@ function WaitlistStudio() {
                   ["Unsubscribed", String(stats.byStatus.unsubscribed)],
                   ["Bounced", String(stats.byStatus.bounced + stats.byStatus.complained)],
                   ["Joined this week", String(stats.last7Days)],
+                  ["Confirmed via referral", String(stats.referred)],
+                  [
+                    `Towards ${SIGNUP_GOAL.toLocaleString("en-GB")}`,
+                    `${Math.min(100, Math.round((stats.byStatus.confirmed / SIGNUP_GOAL) * 100))}%`,
+                  ],
                 ].map(([term, value]) => (
                   <div key={term} className="min-w-[10rem] flex-1 bg-background px-5 py-5">
                     <dt className="label-mono text-steel">{term}</dt>
@@ -201,6 +251,44 @@ function WaitlistStudio() {
                   </div>
                 ))}
               </dl>
+            )}
+
+            {stats && overview.data && (
+              <div className="mt-px grid gap-px bg-border md:grid-cols-2">
+                <div className="bg-background px-5 py-5">
+                  <p className="label-mono text-steel">Signups by source</p>
+                  <ul className="mt-3 space-y-1.5">
+                    {Object.entries(stats.bySource).length === 0 && (
+                      <li className="text-sm text-muted-foreground">No signups yet.</li>
+                    )}
+                    {Object.entries(stats.bySource).map(([source, n]) => (
+                      <li key={source} className="flex justify-between gap-4 text-sm">
+                        <span className="truncate font-mono text-muted-foreground">{source}</span>
+                        <span className="text-foreground">{n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-background px-5 py-5">
+                  <p className="label-mono text-steel">Top referrers (confirmed)</p>
+                  <ul className="mt-3 space-y-1.5">
+                    {overview.data.referrers.length === 0 && (
+                      <li className="text-sm text-muted-foreground">No referrals yet.</li>
+                    )}
+                    {overview.data.referrers.map((referrer) => (
+                      <li
+                        key={referrer.referralCode}
+                        className="flex justify-between gap-4 text-sm"
+                      >
+                        <span className="truncate font-mono text-muted-foreground">
+                          {referrer.email}
+                        </span>
+                        <span className="text-foreground">{referrer.referrals}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             )}
 
             <div className="mt-8 flex flex-wrap gap-px bg-border">
@@ -303,6 +391,13 @@ function WaitlistStudio() {
                             ? new Date(broadcast.sentAt).toLocaleDateString()
                             : broadcast.status}
                         </span>
+                        {broadcast.status === "sending" && (
+                          <ResumeBroadcast
+                            token={token}
+                            broadcastId={broadcast.id}
+                            onDone={() => void overview.refetch()}
+                          />
+                        )}
                       </li>
                     ))}
                   </ul>

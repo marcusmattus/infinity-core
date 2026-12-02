@@ -66,6 +66,27 @@ export function confirmUrl(siteUrl: string, token: string): string {
   return `${siteUrl}/api/waitlist/confirm?token=${encodeURIComponent(token)}`;
 }
 
+/** The link a confirmed subscriber shares. Lands on the join form with their code. */
+export function referralUrl(siteUrl: string, code: string): string {
+  return `${siteUrl}/waitlist?ref=${encodeURIComponent(code)}`;
+}
+
+/** Where a confirmed subscriber sees their place in the queue. */
+export function statusUrl(siteUrl: string, code: string): string {
+  return `${siteUrl}/waitlist/confirmed?code=${encodeURIComponent(code)}`;
+}
+
+/**
+ * Salt for hashing signup IPs. A separate secret is best; without one the
+ * admin token stands in, and failing both a fixed string still keeps raw IPs
+ * out of the table.
+ */
+export function readIpSalt(): string {
+  return (
+    process.env["WAITLIST_IP_SALT"] ?? process.env["WAITLIST_ADMIN_TOKEN"] ?? "infinityid-waitlist"
+  );
+}
+
 export function unsubscribeUrl(siteUrl: string, token: string): string {
   return `${siteUrl}/api/waitlist/unsubscribe?token=${encodeURIComponent(token)}`;
 }

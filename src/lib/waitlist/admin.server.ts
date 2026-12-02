@@ -10,6 +10,7 @@ import {
   type SubscriberEvent,
   type SubscriberStatus,
   type SubscriberSummary,
+  type TopReferrer,
   type WaitlistStats,
 } from "./types";
 
@@ -128,32 +129,38 @@ export async function subscriberTimeline(
   };
 }
 
+/** Counted in the database: fetching rows to count them stops at PostgREST's 1,000-row cap. */
 export async function stats(): Promise<WaitlistStats> {
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("status, persona, created_at");
+  const { data, error } = await waitlistDb.rpc("waitlist_stats");
+  if (error || !data) throw new Error(`waitlist stats failed: ${error?.message ?? "no data"}`);
 
-  if (error) throw new Error(`waitlist stats failed: ${error.message}`);
+  const byStatus = Object.fromEntries(
+    SUBSCRIBER_STATUSES.map((status) => [status, Number(data.byStatus[status] ?? 0)]),
+  ) as Record<SubscriberStatus, number>;
+  const byPersona = Object.fromEntries(
+    PERSONAS.map((persona) => [persona, Number(data.byPersona[persona] ?? 0)]),
+  ) as Record<Persona, number>;
 
-  const byStatus = Object.fromEntries(SUBSCRIBER_STATUSES.map((status) => [status, 0])) as Record<
-    SubscriberStatus,
-    number
-  >;
-  const byPersona = Object.fromEntries(PERSONAS.map((persona) => [persona, 0])) as Record<
-    Persona,
-    number
-  >;
+  return {
+    total: Number(data.total),
+    last7Days: Number(data.last7Days),
+    referred: Number(data.referred),
+    byStatus,
+    byPersona,
+    bySource: Object.fromEntries(
+      Object.entries(data.bySource).map(([source, n]) => [source, Number(n)]),
+    ),
+  };
+}
 
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  let last7Days = 0;
-
-  for (const row of data ?? []) {
-    byStatus[row.status] = (byStatus[row.status] ?? 0) + 1;
-    byPersona[row.persona] = (byPersona[row.persona] ?? 0) + 1;
-    if (Date.parse(row.created_at) >= weekAgo) last7Days += 1;
-  }
-
-  return { total: (data ?? []).length, byStatus, byPersona, last7Days };
+export async function topReferrers(limit = 20): Promise<TopReferrer[]> {
+  const { data, error } = await waitlistDb.rpc("waitlist_top_referrers", { p_limit: limit });
+  if (error) throw new Error(`waitlist top referrers failed: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    email: row.email,
+    referralCode: row.referral_code,
+    referrals: Number(row.referrals),
+  }));
 }
 
 export async function listBroadcasts(): Promise<BroadcastSummary[]> {
@@ -187,6 +194,7 @@ const CSV_COLUMNS = [
   "status",
   "source",
   "tags",
+  "referral_code",
   "confirmed_at",
   "last_emailed_at",
   "created_at",
@@ -199,18 +207,27 @@ function csvCell(value: unknown): string {
   return `"${guarded.replace(/"/g, '""')}"`;
 }
 
-/** The hand-off to any other CRM: one row per subscriber, no pagination. */
+/** The hand-off to any other CRM: one row per subscriber, read in pages of 1,000. */
 export async function exportCsv(filters: Omit<ListFilters, "limit" | "offset">): Promise<string> {
-  let query = waitlistDb.from("waitlist_subscribers").select("*");
-  if (filters.status) query = query.eq("status", filters.status);
-  if (filters.persona) query = query.eq("persona", filters.persona);
-
-  const { data, error } = await query.order("created_at", { ascending: false });
-  if (error) throw new Error(`waitlist export failed: ${error.message}`);
-
+  const PAGE = 1000;
   const lines = [CSV_COLUMNS.join(",")];
-  for (const row of data ?? []) {
-    lines.push(CSV_COLUMNS.map((column) => csvCell(row[column])).join(","));
+
+  for (let offset = 0; ; offset += PAGE) {
+    let query = waitlistDb.from("waitlist_subscribers").select("*");
+    if (filters.status) query = query.eq("status", filters.status);
+    if (filters.persona) query = query.eq("persona", filters.persona);
+
+    const { data, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + PAGE - 1);
+    if (error) throw new Error(`waitlist export failed: ${error.message}`);
+
+    for (const row of data ?? []) {
+      lines.push(CSV_COLUMNS.map((column) => csvCell(row[column])).join(","));
+    }
+    if (!data || data.length < PAGE) break;
   }
+
   return lines.join("\n");
 }
