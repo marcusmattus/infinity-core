@@ -12,10 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
+import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
 import { Route as StudioWaitlistRouteImport } from './routes/studio.waitlist'
 import { Route as WaitlistIndexRouteImport } from './routes/waitlist.index'
 import { Route as WaitlistConfirmedRouteImport } from './routes/waitlist.confirmed'
-import { Route as WaitlistReservedRouteImport } from './routes/waitlist.reserved'
 import { Route as WaitlistUnsubscribeRouteImport } from './routes/waitlist.unsubscribe'
 import { Route as WaitlistUnsubscribedRouteImport } from './routes/waitlist.unsubscribed'
 
@@ -34,6 +35,16 @@ const PlatformRoute = PlatformRouteImport.update({
   path: '/platform',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReserveIndexRoute = ReserveIndexRouteImport.update({
+  id: '/reserve/',
+  path: '/reserve/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReserveThanksRoute = ReserveThanksRouteImport.update({
+  id: '/reserve/thanks',
+  path: '/reserve/thanks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudioWaitlistRoute = StudioWaitlistRouteImport.update({
   id: '/studio/waitlist',
   path: '/studio/waitlist',
@@ -47,11 +58,6 @@ const WaitlistIndexRoute = WaitlistIndexRouteImport.update({
 const WaitlistConfirmedRoute = WaitlistConfirmedRouteImport.update({
   id: '/waitlist/confirmed',
   path: '/waitlist/confirmed',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WaitlistReservedRoute = WaitlistReservedRouteImport.update({
-  id: '/waitlist/reserved',
-  path: '/waitlist/reserved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WaitlistUnsubscribeRoute = WaitlistUnsubscribeRouteImport.update({
@@ -69,22 +75,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
-  '/waitlist/reserved': typeof WaitlistReservedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
   '/waitlist/unsubscribed': typeof WaitlistUnsubscribedRoute
+  '/reserve/': typeof ReserveIndexRoute
   '/waitlist/': typeof WaitlistIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
-  '/waitlist/reserved': typeof WaitlistReservedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
   '/waitlist/unsubscribed': typeof WaitlistUnsubscribedRoute
+  '/reserve': typeof ReserveIndexRoute
   '/waitlist': typeof WaitlistIndexRoute
 }
 export interface FileRoutesById {
@@ -92,11 +100,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
+  '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
-  '/waitlist/reserved': typeof WaitlistReservedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
   '/waitlist/unsubscribed': typeof WaitlistUnsubscribedRoute
+  '/reserve/': typeof ReserveIndexRoute
   '/waitlist/': typeof WaitlistIndexRoute
 }
 export interface FileRouteTypes {
@@ -105,33 +114,36 @@ export interface FileRouteTypes {
     | '/'
     | '/holodock'
     | '/platform'
+    | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
-    | '/waitlist/reserved'
     | '/waitlist/unsubscribe'
     | '/waitlist/unsubscribed'
+    | '/reserve/'
     | '/waitlist/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/holodock'
     | '/platform'
+    | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
-    | '/waitlist/reserved'
     | '/waitlist/unsubscribe'
     | '/waitlist/unsubscribed'
+    | '/reserve'
     | '/waitlist'
   id:
     | '__root__'
     | '/'
     | '/holodock'
     | '/platform'
+    | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
-    | '/waitlist/reserved'
     | '/waitlist/unsubscribe'
     | '/waitlist/unsubscribed'
+    | '/reserve/'
     | '/waitlist/'
   fileRoutesById: FileRoutesById
 }
@@ -139,11 +151,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HolodockRoute: typeof HolodockRoute
   PlatformRoute: typeof PlatformRoute
+  ReserveThanksRoute: typeof ReserveThanksRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
   WaitlistConfirmedRoute: typeof WaitlistConfirmedRoute
-  WaitlistReservedRoute: typeof WaitlistReservedRoute
   WaitlistUnsubscribeRoute: typeof WaitlistUnsubscribeRoute
   WaitlistUnsubscribedRoute: typeof WaitlistUnsubscribedRoute
+  ReserveIndexRoute: typeof ReserveIndexRoute
   WaitlistIndexRoute: typeof WaitlistIndexRoute
 }
 
@@ -170,6 +183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reserve/': {
+      id: '/reserve/'
+      path: '/reserve'
+      fullPath: '/reserve/'
+      preLoaderRoute: typeof ReserveIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reserve/thanks': {
+      id: '/reserve/thanks'
+      path: '/reserve/thanks'
+      fullPath: '/reserve/thanks'
+      preLoaderRoute: typeof ReserveThanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studio/waitlist': {
       id: '/studio/waitlist'
       path: '/studio/waitlist'
@@ -189,13 +216,6 @@ declare module '@tanstack/react-router' {
       path: '/waitlist/confirmed'
       fullPath: '/waitlist/confirmed'
       preLoaderRoute: typeof WaitlistConfirmedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/waitlist/reserved': {
-      id: '/waitlist/reserved'
-      path: '/waitlist/reserved'
-      fullPath: '/waitlist/reserved'
-      preLoaderRoute: typeof WaitlistReservedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/waitlist/unsubscribe': {
@@ -219,11 +239,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HolodockRoute: HolodockRoute,
   PlatformRoute: PlatformRoute,
+  ReserveThanksRoute: ReserveThanksRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
   WaitlistConfirmedRoute: WaitlistConfirmedRoute,
-  WaitlistReservedRoute: WaitlistReservedRoute,
   WaitlistUnsubscribeRoute: WaitlistUnsubscribeRoute,
   WaitlistUnsubscribedRoute: WaitlistUnsubscribedRoute,
+  ReserveIndexRoute: ReserveIndexRoute,
   WaitlistIndexRoute: WaitlistIndexRoute,
 }
 export const routeTree = rootRouteImport

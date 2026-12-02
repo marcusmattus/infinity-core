@@ -31,7 +31,8 @@ const columns: Array<{ title: string; items: Array<{ label: string; href: string
     title: "Company",
     items: [
       { label: "Home", href: "/" },
-      { label: "Waitlist & deposit", href: "/waitlist" },
+      { label: "Waitlist", href: "/waitlist" },
+      { label: "Reserve a HoloDock", href: "/reserve" },
       { label: "Principles", href: "#pillars" },
       { label: "The gap", href: "#thesis" },
       { label: "Voice interface", href: "#voice" },
