@@ -102,7 +102,7 @@ function Pod({ finish }: { finish: Finish }) {
 export default function PodCanvas({ finish }: { finish: Finish }) {
   return (
     <Canvas
-      camera={{ position: [0.14, 0.1, 0.16], fov: 32, near: 0.005, far: 10 }}
+      camera={{ position: [0.105, 0.075, 0.12], fov: 32, near: 0.005, far: 10 }}
       dpr={[1, 2]}
       gl={{ antialias: true }}
     >
