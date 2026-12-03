@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { DEPLOYMENTS, PERSONAS, SUBSCRIBER_STATUSES } from "./waitlist/types";
+import {
+  DEPLOYMENTS,
+  PERSONAS,
+  REFERRAL_CODE_PATTERN,
+  SUBSCRIBER_STATUSES,
+  type Standing,
+} from "./waitlist/types";
 
 /**
  * The client-callable surface of the waitlist.
@@ -27,12 +33,19 @@ const joinSchema = z.object({
   source: z.enum(SOURCES).default("waitlist"),
   utm: z.record(z.string().max(60), z.string().max(200)).optional(),
   referrer: z.string().max(500).optional(),
+  /** Referral code from a share link. An unknown or malformed code is ignored, not an error. */
+  ref: z.string().max(16).optional(),
   /** Honeypot: a real person never sees this field, so a value means a bot. */
   website: z.string().max(200).optional(),
 });
 
 export type JoinWaitlistResult = {
-  state: "confirmation_sent" | "confirmation_throttled" | "already_confirmed" | "blocked";
+  state:
+    | "confirmation_sent"
+    | "confirmation_throttled"
+    | "already_confirmed"
+    | "blocked"
+    | "rate_limited";
 };
 
 export const joinWaitlist = createServerFn({ method: "POST" })
@@ -41,10 +54,18 @@ export const joinWaitlist = createServerFn({ method: "POST" })
     // Bots fill every field they find. Answer as if it worked; tell them nothing.
     if (data.website) return { state: "confirmation_sent" };
 
-    const { join } = await import("./waitlist/funnel.server");
+    const { join, hashSignupSource } = await import("./waitlist/funnel.server");
+    const { getRequestHeader, getRequestIP } = await import("@tanstack/react-start/server");
+
+    // Cloudflare sets cf-connecting-ip itself, so it cannot be spoofed by the
+    // client; the forwarded-for fallback covers local and other hosts.
+    const ip = getRequestHeader("cf-connecting-ip") ?? getRequestIP({ xForwardedFor: true });
+    const ipHash = ip ? await hashSignupSource(ip) : undefined;
 
     try {
       const result = await join({
+        ...(ipHash ? { ipHash } : {}),
+        ...(data.ref ? { ref: data.ref.toLowerCase() } : {}),
         email: data.email,
         source: data.source,
         ...(data.persona ? { persona: data.persona } : {}),
@@ -59,6 +80,18 @@ export const joinWaitlist = createServerFn({ method: "POST" })
       console.error("[waitlist] join failed:", error instanceof Error ? error.message : error);
       throw new Error("Could not add you to the waitlist. Please try again.");
     }
+  });
+
+/* ----------------------------------------------------------------- standing */
+
+/** A confirmed subscriber's place in the queue, by their public share code. */
+export const getWaitlistStanding = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) =>
+    z.object({ code: z.string().regex(REFERRAL_CODE_PATTERN) }).parse(input),
+  )
+  .handler(async ({ data }): Promise<Standing | null> => {
+    const { standingByCode } = await import("./waitlist/funnel.server");
+    return standingByCode(data.code);
   });
 
 /* ------------------------------------------------------------------ deposit */
@@ -94,12 +127,11 @@ const listSchema = z.object({
 export const waitlistOverview = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => listSchema.parse(input))
   .handler(async ({ data }) => {
-    const [{ assertAdmin, listSubscribers, listBroadcasts, stats }] = await Promise.all([
-      import("./waitlist/admin.server"),
-    ]);
+    const { assertAdmin, listSubscribers, listBroadcasts, stats, topReferrers } =
+      await import("./waitlist/admin.server");
     assertAdmin(data.token);
 
-    const [summary, subscribers, broadcasts] = await Promise.all([
+    const [summary, subscribers, broadcasts, referrers] = await Promise.all([
       stats(),
       listSubscribers({
         ...(data.status ? { status: data.status } : {}),
@@ -109,9 +141,10 @@ export const waitlistOverview = createServerFn({ method: "POST" })
         ...(data.offset ? { offset: data.offset } : {}),
       }),
       listBroadcasts(),
+      topReferrers(),
     ]);
 
-    return { stats: summary, subscribers, broadcasts };
+    return { stats: summary, subscribers, broadcasts, referrers };
   });
 
 export const waitlistTimeline = createServerFn({ method: "POST" })
@@ -160,6 +193,18 @@ export const sendWaitlistUpdate = createServerFn({ method: "POST" })
       ...(data.preheader ? { preheader: data.preheader } : {}),
       ...(data.testTo ? { testTo: data.testTo } : {}),
     });
+  });
+
+/** Sends the next batch of a broadcast that is still going out. */
+export const continueWaitlistUpdate = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({ token: tokenSchema, broadcastId: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { assertAdmin } = await import("./waitlist/admin.server");
+    const { continueBroadcast } = await import("./waitlist/funnel.server");
+    assertAdmin(data.token);
+    return continueBroadcast(data.broadcastId);
   });
 
 export const exportWaitlistCsv = createServerFn({ method: "POST" })

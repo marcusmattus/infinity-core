@@ -55,7 +55,11 @@ export async function handleWaitlistRequest(request: Request): Promise<Response 
   try {
     if (action === "confirm" && request.method === "GET") {
       const result = await confirm(url.searchParams.get("token") ?? "");
-      return redirect(result.ok ? "/waitlist/confirmed" : "/waitlist/confirmed?state=invalid");
+      return redirect(
+        result.ok
+          ? `/waitlist/confirmed?code=${encodeURIComponent(result.referralCode)}`
+          : "/waitlist/confirmed?state=invalid",
+      );
     }
 
     if (action === "unsubscribe") {
