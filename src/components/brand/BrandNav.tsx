@@ -7,6 +7,7 @@ const LINKS: Array<{ href: string; label: string }> = [
   { href: "#platform", label: "Platform" },
   { href: "#holodock", label: "HoloDock" },
   { href: "/pod", label: "Pod" },
+  { href: "/devkit", label: "Dev Kit" },
   { href: "#pillars", label: "Pillars" },
   { href: "#waitlist", label: "Waitlist" },
   { href: "#company", label: "Company" },

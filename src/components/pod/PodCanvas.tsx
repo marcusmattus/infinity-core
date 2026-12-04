@@ -19,7 +19,7 @@ import { FINISH_SPEC, type Finish } from "./finishes";
  * Soft studio reflections generated on the GPU, the same way the HoloDock
  * stage does it, so nothing is fetched from a CDN.
  */
-function StudioEnvironment() {
+export function StudioEnvironment() {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   useEffect(() => {
@@ -77,7 +77,7 @@ function recolour(root: Object3D, finish: Finish) {
   });
 }
 
-function Pod({ finish }: { finish: Finish }) {
+export function Pod({ finish }: { finish: Finish }) {
   const { scene } = useGLTF(POD_GLB);
   // Clone the scene (and so its materials) per finish: the cached original
   // stays untouched for the next swap.
