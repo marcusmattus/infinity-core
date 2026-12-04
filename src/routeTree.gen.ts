@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as PlatformRouteImport } from './routes/platform'
@@ -25,6 +26,11 @@ import { Route as WaitlistUnsubscribedRouteImport } from './routes/waitlist.unsu
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevkitRoute = DevkitRouteImport.update({
@@ -85,6 +91,7 @@ const WaitlistUnsubscribedRoute = WaitlistUnsubscribedRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/app'
     | '/devkit'
     | '/holodock'
     | '/platform'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app'
     | '/devkit'
     | '/holodock'
     | '/platform'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/app'
     | '/devkit'
     | '/holodock'
     | '/platform'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRoute
   DevkitRoute: typeof DevkitRoute
   HolodockRoute: typeof HolodockRoute
   PlatformRoute: typeof PlatformRoute
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/devkit': {
@@ -277,6 +297,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRoute,
   DevkitRoute: DevkitRoute,
   HolodockRoute: HolodockRoute,
   PlatformRoute: PlatformRoute,
