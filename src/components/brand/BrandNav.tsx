@@ -6,6 +6,7 @@ import { CONTACT_MAILTO } from "@/lib/site";
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "#platform", label: "Platform" },
   { href: "#holodock", label: "HoloDock" },
+  { href: "#app", label: "App" },
   { href: "/pod", label: "Pod" },
   { href: "/devkit", label: "Dev Kit" },
   { href: "#pillars", label: "Pillars" },

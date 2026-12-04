@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BrandNav } from "@/components/brand/BrandNav";
 import {
+  AppSection,
   BrandFooter,
   BrandHero,
   ContactBand,
@@ -37,6 +38,7 @@ function Index() {
         <BrandHero />
         <PlatformSection />
         <HoloDockPanel />
+        <AppSection />
         <PillarsBand />
         <WaitlistBand form={<WaitlistForm source="waitlist" />} />
         <ContactBand />

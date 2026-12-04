@@ -3,6 +3,7 @@ import { Box, Code2, Crosshair, Smartphone, type LucideIcon } from "lucide-react
 import { InfinityMark } from "@/components/infinity/Wordmark";
 import { Reveal } from "@/components/infinity/Reveal";
 import { CONTACT_MAILTO, SITE } from "@/lib/site";
+import { PhoneFrame } from "@/components/app/PhoneScreens";
 
 /* Section eyebrow: "01 — PLATFORM". Gold for the voice, blue for the device. */
 function Eyebrow({
@@ -314,6 +315,74 @@ export function HoloDockPanel() {
   );
 }
 
+/* -------------------------------------------------------------- mobile app */
+
+const APP_STEPS: Array<[string, string]> = [
+  ["Dock your phone", "Set it on HoloDock and pair. The phone keeps the compute and the apps."],
+  ["Map your space", "Optics finds your surfaces and anchors, then you pick how near windows sit."],
+  ["Talk to Solar", "Ask for what you want. Your crew of agents asks before anything changes."],
+];
+
+export function AppSection() {
+  return (
+    <section id="app" className="py-20 sm:py-24">
+      <div className="shell-brand">
+        <Reveal className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <Eyebrow index="03" label="The app" />
+            <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
+              InfinityOS, <span className="text-gold">in your pocket.</span>
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-ash">
+              The InfinityOS app is how you run HoloDock: set up your space, place apps around you
+              and talk to your assistant. Solar speaks in gold, Nova in blue.
+            </p>
+            <ol className="mt-8 flex max-w-md flex-col gap-4 border-t border-graphite pt-6">
+              {APP_STEPS.map(([title, body], i) => (
+                <li key={title} className="flex gap-4">
+                  <span className="font-mono text-xs text-gold">0{i + 1}</span>
+                  <span>
+                    <span className="block text-sm font-bold">{title}</span>
+                    <span className="mt-1 block text-[0.8125rem] leading-relaxed text-ash">
+                      {body}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="/app"
+                className="rounded-full bg-gold px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
+              >
+                How it works with HoloDock
+              </a>
+              <a
+                href="#waitlist"
+                className="rounded-full border border-graphite px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-ash"
+              >
+                Get early access
+              </a>
+            </div>
+            <p className="mt-5 text-xs text-ash">
+              App screens are design mockups. InfinityOS is not in the app stores yet.
+            </p>
+          </div>
+
+          <div className="relative flex items-end justify-center gap-5">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-[10%] top-[15%] bottom-[5%] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold-deep)_30%,transparent),transparent)] blur-2xl"
+            />
+            <PhoneFrame screen="space" width={260} className="relative" />
+            <PhoneFrame screen="voice" width={230} className="relative mb-10 hidden sm:block" />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- pillars */
 
 const PILLARS: Array<{
@@ -353,7 +422,7 @@ export function PillarsBand() {
     <section id="pillars" className="py-20 sm:py-24">
       <div className="shell-brand">
         <Reveal>
-          <Eyebrow index="03" label="Three pillars" tone="blue" />
+          <Eyebrow index="04" label="Three pillars" tone="blue" />
           <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
             From your hand to the whole city.
           </h2>
@@ -447,7 +516,7 @@ export function WaitlistBand({ form }: { form: React.ReactNode }) {
     <section id="waitlist" className="py-20 sm:py-24">
       <div className="shell-brand grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <Reveal>
-          <Eyebrow index="04" label="Waitlist" />
+          <Eyebrow index="05" label="Waitlist" />
           <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
             Be first to hold <span className="text-gold">the light.</span>
           </h2>
