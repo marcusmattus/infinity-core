@@ -4,6 +4,7 @@ const LINKS: Array<[string, string]> = [
   ["Platform", "/#platform"],
   ["HoloDock", "/holodock"],
   ["Pod", "/pod"],
+  ["Dev Kit", "/devkit"],
   ["Deep dive", "/platform"],
   ["Waitlist", "/waitlist"],
   ["Company", "/#company"],

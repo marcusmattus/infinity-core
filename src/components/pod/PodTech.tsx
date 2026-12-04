@@ -451,6 +451,12 @@ function Developers() {
             <li>Builds deploy over USB-C. On-device simulator mode replays recorded sessions.</li>
           </ul>
           <p className="mt-4 text-xs text-ash">CLI and tool names are proposed.</p>
+          <a
+            href="/devkit#simulator"
+            className="mt-4 inline-flex text-sm font-semibold text-blue-light hover:underline"
+          >
+            Try the Dev Kit simulator →
+          </a>
         </div>
         <div>
           <Sub>Studio MCP tools</Sub>

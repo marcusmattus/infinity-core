@@ -19,7 +19,7 @@ export function PodIndex({ n, label }: { n: string; label: string }) {
   );
 }
 
-function PodSectionHeader({
+export function PodSectionHeader({
   n,
   label,
   title,
@@ -45,7 +45,7 @@ function PodSectionHeader({
   );
 }
 
-function GoldButton({ href, children }: { href: string; children: ReactNode }) {
+export function GoldButton({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
       href={href}
