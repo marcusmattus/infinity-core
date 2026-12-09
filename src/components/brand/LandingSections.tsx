@@ -168,7 +168,7 @@ export function HoloDockPanel() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href="#waitlist"
+                href="/reserve"
                 className="rounded-full bg-gold px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
               >
                 Reserve yours
@@ -180,6 +180,12 @@ export function HoloDockPanel() {
                 Explore the teardown
               </a>
             </div>
+            <a
+              href="/pod"
+              className="mt-5 inline-block text-sm font-semibold text-blue-light underline-offset-4 hover:underline"
+            >
+              New: meet the HoloDock Pod, with Nova inside →
+            </a>
           </div>
 
           {/* Portrait render, bounded so the panel keeps the proportions the
@@ -323,7 +329,7 @@ const STEPS: Array<[string, string]> = [
   ],
   [
     "Hold a unit",
-    "Optional: a refundable deposit reserves a HoloDock from the first production run.",
+    "Optional, and separate from the list: a refundable deposit holds a HoloDock from the first run.",
   ],
   ["Hear first", "Dev kit timing, the SpatialOS SDK and the MCP Gateway — before anyone else."],
 ];

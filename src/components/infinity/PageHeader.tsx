@@ -3,6 +3,7 @@ import { Wordmark } from "./Wordmark";
 const LINKS: Array<[string, string]> = [
   ["Platform", "/#platform"],
   ["HoloDock", "/holodock"],
+  ["Pod", "/pod"],
   ["Deep dive", "/platform"],
   ["Waitlist", "/waitlist"],
   ["Company", "/#company"],
