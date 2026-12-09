@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import holodockOverview from "@/assets/holodock-overview.webp";
 import { PodImg } from "@/components/pod/PodImg";
 import { Reveal } from "@/components/infinity/Reveal";
 import type { StoreItem, StoreOffer } from "@/lib/store.functions";
@@ -43,15 +42,12 @@ const ENTRIES: Entry[] = [
     specs: { label: "HoloDock teardown", href: "/holodock" },
     buyLabel: "Reserve a HoloDock",
     image: (
-      <div className="aspect-video overflow-hidden bg-carbon">
-        <img
-          src={holodockOverview}
-          alt="The HoloDock phone dock."
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-        />
-      </div>
+      <PodImg
+        shot="pod-hero-void"
+        alt="The HoloDock in the void finish, lit against black. Render."
+        ratio={16 / 9}
+        sizes="(min-width: 768px) 50vw, 100vw"
+      />
     ),
   },
 ];

@@ -1,6 +1,6 @@
 import type React from "react";
 import { Box, Code2, Crosshair, Smartphone, type LucideIcon } from "lucide-react";
-import infinityOneDevice from "@/assets/infinity-1-device.jpg";
+import { PodImg } from "@/components/pod/PodImg";
 import { InfinityMark } from "@/components/infinity/Wordmark";
 import { Reveal } from "@/components/infinity/Reveal";
 import { CONTACT_MAILTO, SITE } from "@/lib/site";
@@ -188,16 +188,15 @@ export function HoloDockPanel() {
             </a>
           </div>
 
-          {/* Portrait render, bounded so the panel keeps the proportions the
+          {/* Square render, bounded so the panel keeps the proportions the
               landscape line drawing gave it. */}
           <div className="flex justify-center">
-            <img
-              src={infinityOneDevice}
-              alt="The HoloDock handheld unit stood upright against black, a teal projection beam fanning out from the lens ring at its top"
-              width={1024}
-              height={1280}
-              loading="lazy"
-              className="h-auto w-full max-w-[17rem] rounded-[18px]"
+            <PodImg
+              shot="pod-product-void"
+              alt="The HoloDock Pod in the void finish, its gold infinity mark lit on the top face and a blue ring glowing at its base. Render."
+              ratio={1}
+              sizes="(min-width: 1024px) 20rem, 60vw"
+              className="w-full max-w-[20rem] rounded-[18px]"
             />
           </div>
         </Reveal>

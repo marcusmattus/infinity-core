@@ -1,5 +1,5 @@
 import { Boxes, Code2, Cpu, Gauge, Plug, Scan } from "lucide-react";
-import infinityOneDevice from "@/assets/infinity-1-device.jpg";
+import { PodImg } from "@/components/pod/PodImg";
 import { HoloEngine } from "./HoloEngine";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
@@ -126,16 +126,15 @@ export function DeviceSection() {
         {/* Product overview — the whole device on one sheet. */}
         <Reveal className="hairline mt-16 bg-surface" delay={80}>
           <figure>
-            {/* Portrait render, so it sits centred in the frame at a readable
-                width rather than filling the shell and towering over the fold. */}
+            {/* Centred in the frame at a readable width rather than filling the
+                shell and towering over the fold. */}
             <div className="relative flex justify-center px-6 py-10 sm:py-14">
-              <img
-                src={infinityOneDevice}
-                alt="The HoloDock handheld unit stood upright against black, a teal projection beam fanning out from the lens ring at its top, with the camera aperture, sensor grille and control button along the body"
-                width={1024}
-                height={1280}
-                loading="lazy"
-                className="w-full max-w-[18rem] sm:max-w-sm"
+              <PodImg
+                shot="pod-hero-void"
+                alt="The HoloDock in the void finish, lit against black, its gold infinity mark on the top face and a blue ring at the base. Render."
+                ratio={16 / 9}
+                sizes="(min-width: 640px) 40rem, 90vw"
+                className="w-full max-w-[40rem]"
               />
               <div
                 className="scan-sweep pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-electric/12 to-transparent"
@@ -143,7 +142,7 @@ export function DeviceSection() {
               />
             </div>
             <figcaption className="label-mono border-t border-border px-5 py-4 text-steel">
-              HoloDock — the handheld optical engine, projecting
+              HoloDock — the optical engine, projecting
             </figcaption>
           </figure>
         </Reveal>
