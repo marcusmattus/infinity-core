@@ -1,5 +1,5 @@
 import { Boxes, Code2, Cpu, Gauge, Plug, Scan } from "lucide-react";
-import holodockOverview from "@/assets/holodock-overview.webp";
+import { PodImg } from "@/components/pod/PodImg";
 import { HoloEngine } from "./HoloEngine";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
@@ -126,16 +126,15 @@ export function DeviceSection() {
         {/* Product overview — the whole device on one sheet. */}
         <Reveal className="hairline mt-16 bg-surface" delay={80}>
           <figure>
-            {/* Dense sheet: below `sm` it pans inside its own scroller rather
-                than shrinking the callout type past legibility. */}
-            <div className="relative overflow-x-auto">
-              <img
-                src={holodockOverview}
-                alt="HoloDock product overview: the dock plugged into a phone projecting a holographic display pyramid, with top and side views, core features, the three-step how-it-works flow, and an exploded view of the internal modules"
-                width={1536}
-                height={1024}
-                loading="lazy"
-                className="w-full max-w-none min-w-[860px] sm:min-w-0"
+            {/* Centred in the frame at a readable width rather than filling the
+                shell and towering over the fold. */}
+            <div className="relative flex justify-center px-6 py-10 sm:py-14">
+              <PodImg
+                shot="pod-hero-void"
+                alt="The HoloDock in the void finish, lit against black, its gold infinity mark on the top face and a blue ring at the base. Render."
+                ratio={16 / 9}
+                sizes="(min-width: 640px) 40rem, 90vw"
+                className="w-full max-w-[40rem]"
               />
               <div
                 className="scan-sweep pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-electric/12 to-transparent"
@@ -143,8 +142,7 @@ export function DeviceSection() {
               />
             </div>
             <figcaption className="label-mono border-t border-border px-5 py-4 text-steel">
-              HoloDock — product overview · turn any phone into a holographic projector
-              <span className="sm:hidden"> · scroll the sheet sideways</span>
+              HoloDock — the optical engine, projecting
             </figcaption>
           </figure>
         </Reveal>
