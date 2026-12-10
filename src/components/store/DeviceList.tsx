@@ -38,7 +38,7 @@ const ENTRIES: Entry[] = [
     name: "HoloDock",
     kind: "Device",
     line: "The dock for your phone. Plug into USB-C and the phone drives the projection.",
-    facts: ["52 × 14 mm", "One cable for power and data", "Refundable deposit"],
+    facts: ["52 × 14 mm", "One cable for power and data", "Phone drives the projection"],
     specs: { label: "HoloDock teardown", href: "/holodock" },
     buyLabel: "Reserve a HoloDock",
     image: (
@@ -94,7 +94,7 @@ function Buy({
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
       <div>
-        <p className="label-mono text-ash">{entry.id === "holodock" ? "Deposit" : "Price"}</p>
+        <p className="label-mono text-ash">Deposit</p>
         <p className="mt-1 text-[1.5rem] font-semibold text-white">
           {offer.label ?? <span className="text-ash">[PRICE]</span>}
         </p>
@@ -198,6 +198,11 @@ export function DeviceList({
           </div>
         </article>
       </Reveal>
+
+      <p className="mt-6 text-[0.875rem] leading-relaxed text-ash">
+        Each amount is a refundable deposit, not the full price. It comes off what the device costs,
+        and the balance is due before dispatch.
+      </p>
     </div>
   );
 }
