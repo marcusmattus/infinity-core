@@ -15,8 +15,11 @@ import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
+import { Route as HolodockInsideRouteImport } from './routes/holodock_.inside'
+import { Route as PodMeRouteImport } from './routes/pod_.me'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
 import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
+import { Route as StudioLiveRouteImport } from './routes/studio.live'
 import { Route as StudioWaitlistRouteImport } from './routes/studio.waitlist'
 import { Route as WaitlistIndexRouteImport } from './routes/waitlist.index'
 import { Route as WaitlistConfirmedRouteImport } from './routes/waitlist.confirmed'
@@ -53,6 +56,16 @@ const PodRoute = PodRouteImport.update({
   path: '/pod',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HolodockInsideRoute = HolodockInsideRouteImport.update({
+  id: '/holodock_/inside',
+  path: '/holodock/inside',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodMeRoute = PodMeRouteImport.update({
+  id: '/pod_/me',
+  path: '/pod/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReserveIndexRoute = ReserveIndexRouteImport.update({
   id: '/reserve/',
   path: '/reserve/',
@@ -61,6 +74,11 @@ const ReserveIndexRoute = ReserveIndexRouteImport.update({
 const ReserveThanksRoute = ReserveThanksRouteImport.update({
   id: '/reserve/thanks',
   path: '/reserve/thanks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioLiveRoute = StudioLiveRouteImport.update({
+  id: '/studio/live',
+  path: '/studio/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioWaitlistRoute = StudioWaitlistRouteImport.update({
@@ -96,7 +114,10 @@ export interface FileRoutesByFullPath {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock/inside': typeof HolodockInsideRoute
+  '/pod/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -111,7 +132,10 @@ export interface FileRoutesByTo {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock/inside': typeof HolodockInsideRoute
+  '/pod/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -127,7 +151,10 @@ export interface FileRoutesById {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock_/inside': typeof HolodockInsideRoute
+  '/pod_/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -144,7 +171,10 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock/inside'
+    | '/pod/me'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -159,7 +189,10 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock/inside'
+    | '/pod/me'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -174,7 +207,10 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock_/inside'
+    | '/pod_/me'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -190,7 +226,10 @@ export interface RootRouteChildren {
   HolodockRoute: typeof HolodockRoute
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
+  HolodockInsideRoute: typeof HolodockInsideRoute
+  PodMeRoute: typeof PodMeRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
+  StudioLiveRoute: typeof StudioLiveRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
   WaitlistConfirmedRoute: typeof WaitlistConfirmedRoute
   WaitlistUnsubscribeRoute: typeof WaitlistUnsubscribeRoute
@@ -243,6 +282,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/holodock_/inside': {
+      id: '/holodock_/inside'
+      path: '/holodock/inside'
+      fullPath: '/holodock/inside'
+      preLoaderRoute: typeof HolodockInsideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pod_/me': {
+      id: '/pod_/me'
+      path: '/pod/me'
+      fullPath: '/pod/me'
+      preLoaderRoute: typeof PodMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reserve/': {
       id: '/reserve/'
       path: '/reserve'
@@ -255,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/reserve/thanks'
       fullPath: '/reserve/thanks'
       preLoaderRoute: typeof ReserveThanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio/live': {
+      id: '/studio/live'
+      path: '/studio/live'
+      fullPath: '/studio/live'
+      preLoaderRoute: typeof StudioLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio/waitlist': {
@@ -302,7 +362,10 @@ const rootRouteChildren: RootRouteChildren = {
   HolodockRoute: HolodockRoute,
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
+  HolodockInsideRoute: HolodockInsideRoute,
+  PodMeRoute: PodMeRoute,
   ReserveThanksRoute: ReserveThanksRoute,
+  StudioLiveRoute: StudioLiveRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
   WaitlistConfirmedRoute: WaitlistConfirmedRoute,
   WaitlistUnsubscribeRoute: WaitlistUnsubscribeRoute,

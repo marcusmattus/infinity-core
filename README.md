@@ -124,15 +124,40 @@ if **name** == "**main**":
 
 Would you like me to generate a fully interactive HTML/CSS/JavaScript template for this layout, or refine the camera MCP server architecture specs?
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack and hosting
 
-## Build with Lovable
+TanStack Start (React) with plain Vite, deployed to Vercel through Nitro, on
+its own Postgres (Neon) over `DATABASE_URL`. Email goes through Resend. No
+Lovable services are used at runtime or build time.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5bd4f37d-a902-4502-ad92-75ac29627568).
+| Piece               | Where                                                             |
+| ------------------- | ----------------------------------------------------------------- |
+| Database connection | `src/lib/sql.server.ts` (postgres.js, `DATABASE_URL`)             |
+| Schema              | `db/migrations/*.sql`, applied with `bun run db:migrate`          |
+| Purchases           | `POST /api/stripe/webhook` → `purchases` table                    |
+| Live feed           | `/studio/live`, streamed from `GET /api/live/stream`              |
+| Nurture emails      | `src/lib/waitlist/drip.server.ts`, sent by `GET /api/cron/funnel` |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+### Going live on Vercel + Neon
+
+1. **Database.** Vercel → project → Storage → add Neon. That sets
+   `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`. Then locally:
+   `DATABASE_URL=<unpooled url> bun run db:migrate`.
+2. **Copy the old data** (optional, re-runnable):
+   `OLD_SUPABASE_URL=https://ehrlleyzimuhfaboneyg.supabase.co OLD_SUPABASE_SERVICE_ROLE_KEY=… DATABASE_URL=<unpooled> bun run db:import-lovable`.
+   Tokens and referral codes are kept, so links already in inboxes keep working.
+3. **Email.** Verify the sending domain in Resend, set `RESEND_API_KEY`, and
+   add a Resend webhook to `https://<site>/api/waitlist/webhook` for
+   `email.bounced` and `email.complained`; put its signing secret in
+   `RESEND_WEBHOOK_SECRET`.
+4. **Stripe.** Add a webhook endpoint `https://<site>/api/stripe/webhook` for
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+   and `charge.refunded`; put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+5. **Cron.** Due nurture emails go out when `/api/cron/funnel` is called with
+   `Authorization: Bearer $CRON_SECRET`. `vercel.json` calls it daily (the
+   Hobby limit); `.github/workflows/funnel-cron.yml` calls it every 15 minutes
+   once the repo has secret `CRON_SECRET` and variable `SITE_URL`.
+6. Set the rest of `.env.example`, deploy, then point the domain at Vercel.
 
 ## Waitlist funnel
 
@@ -140,7 +165,7 @@ Signup, double opt-in, update broadcasts and a small CRM, all in this repo.
 
 | Piece                                                     | Where                                                          |
 | --------------------------------------------------------- | -------------------------------------------------------------- |
-| Schema                                                    | `supabase/migrations/*_waitlist_funnel.sql`                    |
+| Schema                                                    | `db/migrations/0001_init.sql`                                  |
 | Funnel (join → confirm → welcome → broadcast)             | `src/lib/waitlist/funnel.server.ts`                            |
 | Emails                                                    | `src/lib/waitlist/templates.server.ts`                         |
 | Public endpoints (confirm, unsubscribe, provider webhook) | `src/lib/waitlist/http.server.ts`, served from `src/server.ts` |
@@ -154,25 +179,23 @@ Signup, double opt-in, update broadcasts and a small CRM, all in this repo.
    mailed to them yet — the row is `pending`.
 2. They get one confirmation mail. The link is single use: the token rotates
    when it is spent.
-3. Confirming sends the welcome mail and flips the row to `confirmed`.
+3. Confirming sends the welcome mail and flips the row to `confirmed`. Three
+   nurture mails follow on a cron: queue position and share link (+2 days),
+   reserve a unit (+3, skipped if they already paid a deposit), dev kit (+5).
    **Only `confirmed` rows are ever included in a broadcast.**
 4. Updates are written and sent from `/studio/waitlist`, to the whole list or a
    segment (persona, deployment). Each send records a row per recipient, so a
    retry resumes instead of sending twice.
 5. Bounces, complaints and unsubscribes arrive on
-   `POST /api/waitlist/webhook` and correct the status automatically. Point the
-   project's email webhook at that URL.
+   `POST /api/waitlist/webhook` (Resend, Svix-signed) and correct the status
+   automatically.
 
 Every state change writes to `waitlist_events`, which is what the dashboard
 shows as a per-person timeline.
 
 ### Setup
 
-1. Apply the migration (it ships with the repo; Lovable applies it on sync).
-2. Set the variables in `.env.example` on the deployment — `LOVABLE_API_KEY`,
-   the `WAITLIST_FROM_*` values, `SITE_URL` and `WAITLIST_ADMIN_TOKEN`.
-3. Point the email webhook at `https://<site>/api/waitlist/webhook`.
-4. Open `/studio/waitlist` and enter the admin token.
+See "Going live on Vercel + Neon" above.
 
 `WAITLIST_EMAIL_DRY_RUN=1` logs sends instead of making them, so the whole
 funnel can be exercised locally without mailing anyone.

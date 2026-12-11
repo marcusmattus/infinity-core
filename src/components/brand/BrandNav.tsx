@@ -5,9 +5,10 @@ import { CONTACT_MAILTO } from "@/lib/site";
 
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "#platform", label: "Platform" },
-  { href: "#holodock", label: "HoloDock" },
+  { href: "/holodock", label: "HoloDock" },
   { href: "#app", label: "App" },
   { href: "/pod", label: "Pod" },
+  { href: "/pod/me", label: "My Pod" },
   { href: "/devkit", label: "Dev Kit" },
   { href: "#pillars", label: "Pillars" },
   { href: "#waitlist", label: "Waitlist" },
@@ -41,7 +42,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
           <Wordmark markClassName="h-5 w-10" />
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
           {LINKS.map((link) => (
             <a
               key={link.href}
@@ -66,7 +67,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
             aria-expanded={open}
             aria-controls="brand-mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex items-center justify-center rounded-[0.875rem] border border-graphite p-2.5 text-white md:hidden"
+            className="flex items-center justify-center rounded-[0.875rem] border border-graphite p-2.5 text-white lg:hidden"
           >
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -77,7 +78,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
         id="brand-mobile-nav"
         aria-label="Primary, mobile"
         hidden={!open}
-        className="border-t border-graphite bg-void md:hidden"
+        className="border-t border-graphite bg-void lg:hidden"
       >
         <ul className="shell-brand flex flex-col py-2">
           {LINKS.map((link) => (

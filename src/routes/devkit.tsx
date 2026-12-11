@@ -253,7 +253,7 @@ function DevKitPage() {
               <h2 className="display-tight text-[2rem] sm:text-[2.75rem]">Build with us first.</h2>
               <p className="mt-3 max-w-xl text-muted-foreground">
                 Join the developer waitlist for early SDK drops, Studio builds and a Dev Kit Pod
-                when they exist. [SHIP DATE]
+                when they exist.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

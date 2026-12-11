@@ -1,0 +1,21 @@
+# Sends due nurture emails every 15 minutes. Vercel's Hobby plan only allows a
+# daily cron (vercel.json), so this fills the gap for free. Needs repository
+# secret CRON_SECRET (same value as on Vercel) and variable SITE_URL.
+name: Funnel cron
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SITE_URL != '' }}
+    steps:
+      - name: Send due nurture emails
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          curl -fsS --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/funnel"

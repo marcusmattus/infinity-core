@@ -6,7 +6,9 @@ const columns: Array<{ title: string; items: Array<{ label: string; href: string
     title: "Device",
     items: [
       { label: "HoloDock", href: "/holodock" },
-      { label: "Interactive teardown", href: "/holodock" },
+      { label: "Interactive teardown", href: "/holodock/inside" },
+      { label: "HoloDock Pod", href: "/pod" },
+      { label: "Your Pod page", href: "/pod/me" },
       { label: "Specifications", href: "#device" },
       { label: "Optical modules", href: "#device" },
     ],

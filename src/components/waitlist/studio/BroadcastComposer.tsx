@@ -24,7 +24,7 @@ const PLACEHOLDER = `The dev kit has a date.
 - HoloDock dev kit, 200 units, shipping from March.
 - SpatialOS simulator access on the same day.
 
-Full detail on the site: [read the update](https://infinityid.labs/holodock)`;
+Full detail on the site: [read the update](https://www.infinityidlabs.xyz/holodock)`;
 
 /**
  * Writing and sending an update.

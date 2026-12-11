@@ -1,6 +1,5 @@
 import "@tanstack/react-start/server-only";
-import { createEmailWebhookHandler } from "@lovable.dev/email-js";
-import { readWaitlistConfig } from "./config.server";
+import { verifySvixSignature } from "@/lib/webhook-signatures.server";
 import { applyProviderEvent, confirm, unsubscribe } from "./funnel.server";
 
 /**
@@ -86,21 +85,31 @@ export async function handleWaitlistRequest(request: Request): Promise<Response 
     }
 
     if (action === "webhook" && request.method === "POST") {
-      const config = readWaitlistConfig();
-      const handler = createEmailWebhookHandler({
-        apiKey: config.apiKey,
-        on: {
-          "email.bounced": (event) =>
-            applyProviderEvent("email.bounced", event.data.recipient, event.data.message_id),
-          "email.complaint": (event) =>
-            applyProviderEvent("email.complaint", event.data.recipient, event.data.message_id),
-          "email.unsubscribed": (event) =>
-            applyProviderEvent("email.unsubscribed", event.data.recipient, event.data.message_id),
-          "email.resubscribed": (event) =>
-            applyProviderEvent("email.resubscribed", event.data.recipient, event.data.message_id),
-        },
-      });
-      return handler(request);
+      // Resend's delivery webhook (Svix-signed): bounces and complaints flip
+      // the subscriber's status so nothing is mailed to them again.
+      const secret = process.env["RESEND_WEBHOOK_SECRET"];
+      if (!secret) return text("Webhook secret not configured", 503);
+      const payload = await request.text();
+      if (!(await verifySvixSignature(payload, request.headers, secret))) {
+        return text("Bad signature", 401);
+      }
+      const event = JSON.parse(payload) as {
+        type?: string;
+        data?: { to?: string[] | string; email_id?: string };
+      };
+      const mapped = {
+        "email.bounced": "email.bounced",
+        "email.complained": "email.complaint",
+      } as const;
+      const type =
+        event.type && event.type in mapped ? mapped[event.type as keyof typeof mapped] : null;
+      if (type) {
+        const recipients = Array.isArray(event.data?.to) ? event.data.to : [event.data?.to ?? ""];
+        for (const recipient of recipients.filter(Boolean)) {
+          await applyProviderEvent(type, recipient, event.data?.email_id ?? "");
+        }
+      }
+      return text("ok");
     }
 
     return text("Not found", 404);

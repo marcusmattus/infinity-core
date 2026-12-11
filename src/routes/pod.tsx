@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { PageHeader } from "@/components/infinity/PageHeader";
@@ -16,6 +17,7 @@ import {
   PodTechSection,
   PodViewerSection,
 } from "@/components/pod/PodSections";
+import { SpaceTour } from "@/components/space/SpaceTour";
 
 const TITLE = "HoloDock Pod — Nova on your desk | InfinityID Labs";
 const DESCRIPTION =
@@ -28,7 +30,9 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/pod")({
   validateSearch: searchSchema,
   head: () => {
-    const og = podOgImage();
+    const ogPath = podOgImage();
+    // Crawlers need an absolute URL for the share card.
+    const og = ogPath ? new URL(ogPath, SITE.url).toString() : null;
     const hero = podImage("pod-hero-void");
     return {
       meta: [
@@ -83,6 +87,13 @@ function PodPage() {
       <PageHeader cta={{ label: "Reserve a Pod", href: "/reserve#pod" }} />
       <main>
         <PodHero finish={finish} onFinish={setFinish} />
+        <SpaceTour
+          id="space"
+          device="pod"
+          finish={finish}
+          title="The whole space, from one pod."
+          intro="The same compute space as HoloDock, thrown by a pod that runs it on board. Step through what the session puts in the room. This is a concept render of the interaction model, not a measured optical result."
+        />
         <PodLineup finish={finish} onFinish={setFinish} />
         <PodViewerSection finish={finish} onFinish={setFinish} />
         <PodInside />

@@ -1,6 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { readAdminToken } from "./config.server";
-import { waitlistDb, type SubscriberRow } from "./db.server";
+import { sql } from "@/lib/sql.server";
+import type { BroadcastRow, EventRow, SubscriberRow } from "./db.server";
 import {
   PERSONAS,
   SUBSCRIBER_STATUSES,
@@ -77,50 +78,42 @@ export async function listSubscribers(
   const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
   const offset = Math.max(filters.offset ?? 0, 0);
 
-  let query = waitlistDb.from("waitlist_subscribers").select("*", { count: "exact" });
+  const term = filters.search?.trim();
+  const where = sql`
+    true
+    ${filters.status ? sql`and status = ${filters.status}` : sql``}
+    ${filters.persona ? sql`and persona = ${filters.persona}` : sql``}
+    ${term ? sql`and (email ilike ${"%" + term + "%"} or name ilike ${"%" + term + "%"} or company ilike ${"%" + term + "%"})` : sql``}
+  `;
 
-  if (filters.status) query = query.eq("status", filters.status);
-  if (filters.persona) query = query.eq("persona", filters.persona);
-  if (filters.search) {
-    // Escape PostgREST's `or` syntax: a comma or paren would otherwise split
-    // the filter expression and let a search box rewrite the query.
-    const term = filters.search.replace(/[,()*]/g, " ").trim();
-    if (term)
-      query = query.or(`email.ilike.%${term}%,name.ilike.%${term}%,company.ilike.%${term}%`);
-  }
+  const [countRow] = await sql<{ n: string }[]>`
+    select count(*) as n from waitlist_subscribers where ${where}
+  `;
+  const data = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where ${where}
+    order by created_at desc
+    limit ${limit} offset ${offset}
+  `;
 
-  const { data, error, count } = await query
-    .order("created_at", { ascending: false })
-    .range(offset, offset + limit - 1);
-
-  if (error) throw new Error(`waitlist list failed: ${error.message}`);
-  return { rows: (data ?? []).map(toSummary), total: count ?? 0 };
+  return { rows: data.map(toSummary), total: Number(countRow?.n ?? 0) };
 }
 
 export async function subscriberTimeline(
   subscriberId: string,
 ): Promise<{ subscriber: SubscriberSummary | null; events: SubscriberEvent[] }> {
-  const { data: row, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("id", subscriberId)
-    .maybeSingle();
-
-  if (error) throw new Error(`waitlist detail failed: ${error.message}`);
+  const [row] = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where id = ${subscriberId}
+  `;
   if (!row) return { subscriber: null, events: [] };
 
-  const { data: events, error: eventsError } = await waitlistDb
-    .from("waitlist_events")
-    .select("*")
-    .eq("subscriber_id", subscriberId)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (eventsError) throw new Error(`waitlist timeline failed: ${eventsError.message}`);
+  const events = await sql<EventRow[]>`
+    select * from waitlist_events where subscriber_id = ${subscriberId}
+    order by created_at desc limit 100
+  `;
 
   return {
     subscriber: toSummary(row),
-    events: (events ?? []).map((event) => ({
+    events: events.map((event) => ({
       id: event.id,
       type: event.type,
       detail: event.detail,
@@ -129,10 +122,20 @@ export async function subscriberTimeline(
   };
 }
 
-/** Counted in the database: fetching rows to count them stops at PostgREST's 1,000-row cap. */
+type RawStats = {
+  total: number;
+  last7Days: number;
+  referred: number;
+  byStatus: Record<string, number>;
+  byPersona: Record<string, number>;
+  bySource: Record<string, number>;
+};
+
+/** Counted in the database, in one round trip. */
 export async function stats(): Promise<WaitlistStats> {
-  const { data, error } = await waitlistDb.rpc("waitlist_stats");
-  if (error || !data) throw new Error(`waitlist stats failed: ${error?.message ?? "no data"}`);
+  const [row] = await sql<{ stats: RawStats }[]>`select waitlist_stats() as stats`;
+  const data = row?.stats;
+  if (!data) throw new Error("waitlist stats failed: no data");
 
   const byStatus = Object.fromEntries(
     SUBSCRIBER_STATUSES.map((status) => [status, Number(data.byStatus[status] ?? 0)]),
@@ -154,9 +157,10 @@ export async function stats(): Promise<WaitlistStats> {
 }
 
 export async function topReferrers(limit = 20): Promise<TopReferrer[]> {
-  const { data, error } = await waitlistDb.rpc("waitlist_top_referrers", { p_limit: limit });
-  if (error) throw new Error(`waitlist top referrers failed: ${error.message}`);
-  return (data ?? []).map((row) => ({
+  const data = await sql<{ email: string; referral_code: string; referrals: string }[]>`
+    select * from waitlist_top_referrers(${limit})
+  `;
+  return data.map((row) => ({
     email: row.email,
     referralCode: row.referral_code,
     referrals: Number(row.referrals),
@@ -164,15 +168,11 @@ export async function topReferrers(limit = 20): Promise<TopReferrer[]> {
 }
 
 export async function listBroadcasts(): Promise<BroadcastSummary[]> {
-  const { data, error } = await waitlistDb
-    .from("waitlist_broadcasts")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(25);
+  const data = await sql<BroadcastRow[]>`
+    select * from waitlist_broadcasts order by created_at desc limit 25
+  `;
 
-  if (error) throw new Error(`waitlist broadcasts failed: ${error.message}`);
-
-  return (data ?? []).map((row) => ({
+  return data.map((row) => ({
     id: row.id,
     subject: row.subject,
     status: row.status,
@@ -213,20 +213,19 @@ export async function exportCsv(filters: Omit<ListFilters, "limit" | "offset">):
   const lines = [CSV_COLUMNS.join(",")];
 
   for (let offset = 0; ; offset += PAGE) {
-    let query = waitlistDb.from("waitlist_subscribers").select("*");
-    if (filters.status) query = query.eq("status", filters.status);
-    if (filters.persona) query = query.eq("persona", filters.persona);
+    const data = await sql<SubscriberRow[]>`
+      select * from waitlist_subscribers
+      where true
+        ${filters.status ? sql`and status = ${filters.status}` : sql``}
+        ${filters.persona ? sql`and persona = ${filters.persona}` : sql``}
+      order by created_at desc, id desc
+      limit ${PAGE} offset ${offset}
+    `;
 
-    const { data, error } = await query
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(offset, offset + PAGE - 1);
-    if (error) throw new Error(`waitlist export failed: ${error.message}`);
-
-    for (const row of data ?? []) {
+    for (const row of data) {
       lines.push(CSV_COLUMNS.map((column) => csvCell(row[column])).join(","));
     }
-    if (!data || data.length < PAGE) break;
+    if (data.length < PAGE) break;
   }
 
   return lines.join("\n");

@@ -100,7 +100,7 @@ export type DepositOffer = { link: string | null; label: string };
 
 /**
  * The reservation deposit is a Stripe Payment Link, kept apart from the
- * Supabase waitlist on purpose: no account lookup, no webhook, no API key.
+ * Postgres waitlist on purpose: no account lookup and no API key on the page; payments reach the database only through the Stripe webhook.
  */
 export const getDepositOffer = createServerFn({ method: "GET" }).handler(
   async (): Promise<DepositOffer> => {

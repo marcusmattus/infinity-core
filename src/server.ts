@@ -49,10 +49,23 @@ export default {
     try {
       // The waitlist's email links and provider webhook arrive as plain GETs
       // and POSTs from outside the app, so they are served before the router.
-      if (new URL(request.url).pathname.startsWith("/api/waitlist/")) {
+      const { pathname } = new URL(request.url);
+      if (pathname.startsWith("/api/waitlist/")) {
         const { handleWaitlistRequest } = await import("./lib/waitlist/http.server");
         const waitlistResponse = await handleWaitlistRequest(request);
         if (waitlistResponse) return waitlistResponse;
+      }
+      if (pathname === "/api/stripe/webhook" && request.method === "POST") {
+        const { handleStripeWebhook } = await import("./lib/commerce/stripe-webhook.server");
+        return await handleStripeWebhook(request);
+      }
+      if (pathname === "/api/live/stream" && request.method === "GET") {
+        const { handleLiveStream } = await import("./lib/live/feed.server");
+        return await handleLiveStream(request);
+      }
+      if (pathname === "/api/cron/funnel") {
+        const { handleFunnelCron } = await import("./lib/cron.server");
+        return await handleFunnelCron(request);
       }
 
       const handler = await getServerEntry();

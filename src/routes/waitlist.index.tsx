@@ -46,9 +46,10 @@ function WaitlistPage() {
                 <span className="text-gold">it actually ships.</span>
               </h1>
               <p className="mt-8 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground">
-                No drip sequence and no weekly newsletter. Three things get a mail: the dev kit, the
-                SDK, and the MCP Gateway opening up. Want a unit from the first run? Hold one
-                separately on the{" "}
+                No weekly newsletter. After you confirm you get three short emails over ten days
+                (your place in the queue, reserving a unit, the dev kit), then mail only when the
+                dev kit, the SDK or the MCP Gateway opens up. Unsubscribe in one click. Want a unit
+                from the first run? Hold one separately on the{" "}
                 <a href="/reserve" className="text-blue-light hover:underline">
                   reserve page
                 </a>
