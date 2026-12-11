@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Send, Users } from "lucide-react";
-import { sendWaitlistUpdate, waitlistSegmentCount } from "@/lib/waitlist.functions";
+import {
+  continueWaitlistUpdate,
+  sendWaitlistUpdate,
+  waitlistSegmentCount,
+} from "@/lib/waitlist.functions";
 import { renderBodyHtml } from "@/lib/waitlist/markdown";
 import {
   DEPLOYMENTS,
@@ -38,6 +42,7 @@ export function BroadcastComposer({ token, onSent }: { token: string; onSent: ()
   const [deployment, setDeployment] = useState<Deployment | null>(null);
   const [testTo, setTestTo] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [progress, setProgress] = useState<{ sent: number; recipients: number } | null>(null);
 
   const segment: Segment = useMemo(
     () => ({ ...(persona ? { persona } : {}), ...(deployment ? { deployment } : {}) }),
@@ -56,9 +61,13 @@ export function BroadcastComposer({ token, onSent }: { token: string; onSent: ()
   }, [segment]);
 
   const sendFn = useServerFn(sendWaitlistUpdate);
+  const continueFn = useServerFn(continueWaitlistUpdate);
   const send = useMutation({
-    mutationFn: (input: { test: boolean }) =>
-      sendFn({
+    // A large send goes out in batches, one request each, so no single request
+    // has to outlive a serverless timeout. Keep this tab open until it says
+    // done; if it closes, "Resume" on the broadcast picks up where it stopped.
+    mutationFn: async (input: { test: boolean }) => {
+      let result = await sendFn({
         data: {
           token,
           subject: subject.trim(),
@@ -67,7 +76,14 @@ export function BroadcastComposer({ token, onSent }: { token: string; onSent: ()
           ...(preheader.trim() ? { preheader: preheader.trim() } : {}),
           ...(input.test ? { testTo: testTo.trim() } : {}),
         },
-      }),
+      });
+      while (result.broadcastId && !result.done) {
+        setProgress({ sent: result.sent + result.failed, recipients: result.recipients });
+        result = await continueFn({ data: { token, broadcastId: result.broadcastId } });
+      }
+      setProgress(null);
+      return result;
+    },
     onSuccess: (_result, input) => {
       if (!input.test) {
         setConfirming(false);
@@ -200,7 +216,9 @@ export function BroadcastComposer({ token, onSent }: { token: string; onSent: ()
                   ) : (
                     <Send className="size-4" />
                   )}
-                  Yes, send it
+                  {progress
+                    ? `Sending… ${progress.sent} of ${progress.recipients}`
+                    : "Yes, send it"}
                 </button>
                 <button
                   type="button"

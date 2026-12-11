@@ -14,6 +14,7 @@ type JoinPayload = {
   website?: string;
   utm?: Record<string, string>;
   referrer?: string;
+  ref?: string;
 };
 
 const RESULT_COPY: Record<JoinWaitlistResult["state"], string> = {
@@ -23,21 +24,38 @@ const RESULT_COPY: Record<JoinWaitlistResult["state"], string> = {
   already_confirmed: "You're already on the list. Nothing more to do.",
   blocked:
     "That address was marked as spam, so it can't be re-added automatically. Reply to any of our mail and we'll sort it out.",
+  rate_limited:
+    "A lot of signups have come from this network in the last hour. Try again in a little while.",
 };
 
-/** UTM tags and the referrer, read once so the record says where someone came from. */
+/** UTM tags, the referrer and any share code, read once so the record says where someone came from. */
 function useArrivalContext() {
-  const context = useRef<{ utm: Record<string, string>; referrer?: string }>({ utm: {} });
+  const context = useRef<{ utm: Record<string, string>; referrer?: string; ref?: string }>({
+    utm: {},
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
     const utm: Record<string, string> = {};
-    for (const [key, value] of new URLSearchParams(window.location.search)) {
+    for (const [key, value] of params) {
       if (key.startsWith("utm_") && value) utm[key] = value.slice(0, 200);
     }
+
+    // A share link is /waitlist?ref=<code>. Keep the code for the session, so
+    // someone who reads around the site before joining is still credited.
+    let ref = (params.get("ref") ?? "").trim().toLowerCase();
+    try {
+      if (/^[0-9a-f]{8}$/.test(ref)) sessionStorage.setItem("waitlist-ref", ref);
+      else ref = sessionStorage.getItem("waitlist-ref") ?? "";
+    } catch {
+      // Storage can be blocked; the URL code still applies on this page.
+    }
+
     context.current = {
       utm,
       ...(document.referrer ? { referrer: document.referrer.slice(0, 500) } : {}),
+      ...(/^[0-9a-f]{8}$/.test(ref) ? { ref } : {}),
     };
   }, []);
 
@@ -76,6 +94,7 @@ export function WaitlistForm({
       ...(trap ? { website: trap } : {}),
       ...(Object.keys(arrival.current.utm).length ? { utm: arrival.current.utm } : {}),
       ...(arrival.current.referrer ? { referrer: arrival.current.referrer } : {}),
+      ...(arrival.current.ref ? { ref: arrival.current.ref } : {}),
     });
   }
 
@@ -86,18 +105,28 @@ export function WaitlistForm({
           <Check className="size-3.5" />
           {mutation.data.state === "already_confirmed"
             ? "Already on the list"
-            : "You're on the list"}
+            : mutation.data.state === "rate_limited"
+              ? "Hold on"
+              : "Almost there"}
         </p>
         <p className="mt-4 text-sm leading-relaxed text-ash">{RESULT_COPY[mutation.data.state]}</p>
-        {withDeposit && mutation.data.state !== "blocked" && (
-          <a
-            href={`/reserve?email=${encodeURIComponent(email.trim())}`}
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-light"
-          >
-            Want to hold a unit? Reserve with a refundable deposit
-            <ArrowRight className="size-4" />
-          </a>
+        {mutation.data.state === "confirmation_sent" && (
+          <p className="mt-3 text-sm leading-relaxed text-ash">
+            Once you confirm, you get your place in the queue and a link to share. Friends who join
+            through it move you up.
+          </p>
         )}
+        {withDeposit &&
+          mutation.data.state !== "blocked" &&
+          mutation.data.state !== "rate_limited" && (
+            <a
+              href={`/reserve?email=${encodeURIComponent(email.trim())}`}
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-light"
+            >
+              Want to hold a unit? Reserve with a refundable deposit
+              <ArrowRight className="size-4" />
+            </a>
+          )}
       </div>
     );
   }
