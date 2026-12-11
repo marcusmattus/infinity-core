@@ -178,7 +178,7 @@ export function HoloDockPanel() {
                 href="/holodock"
                 className="rounded-full border border-graphite px-5 py-3 text-sm font-semibold text-blue-light transition-colors hover:border-blue-light"
               >
-                Explore the teardown
+                See it in the room
               </a>
             </div>
             <a

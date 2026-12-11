@@ -17,6 +17,7 @@ import {
   PodTechSection,
   PodViewerSection,
 } from "@/components/pod/PodSections";
+import { SpaceTour } from "@/components/space/SpaceTour";
 
 const TITLE = "HoloDock Pod — Nova on your desk | InfinityID Labs";
 const DESCRIPTION =
@@ -86,6 +87,13 @@ function PodPage() {
       <PageHeader cta={{ label: "Reserve a Pod", href: "/reserve#pod" }} />
       <main>
         <PodHero finish={finish} onFinish={setFinish} />
+        <SpaceTour
+          id="space"
+          device="pod"
+          finish={finish}
+          title="The whole space, from one pod."
+          intro="The same compute space as HoloDock, thrown by a pod that runs it on board. Step through what the session puts in the room. This is a concept render of the interaction model, not a measured optical result."
+        />
         <PodLineup finish={finish} onFinish={setFinish} />
         <PodViewerSection finish={finish} onFinish={setFinish} />
         <PodInside />

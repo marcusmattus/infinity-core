@@ -15,6 +15,8 @@ import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
+import { Route as HolodockInsideRouteImport } from './routes/holodock_.inside'
+import { Route as PodMeRouteImport } from './routes/pod_.me'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
 import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
 import { Route as StudioLiveRouteImport } from './routes/studio.live'
@@ -52,6 +54,16 @@ const PlatformRoute = PlatformRouteImport.update({
 const PodRoute = PodRouteImport.update({
   id: '/pod',
   path: '/pod',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HolodockInsideRoute = HolodockInsideRouteImport.update({
+  id: '/holodock_/inside',
+  path: '/holodock/inside',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodMeRoute = PodMeRouteImport.update({
+  id: '/pod_/me',
+  path: '/pod/me',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReserveIndexRoute = ReserveIndexRouteImport.update({
@@ -102,6 +114,8 @@ export interface FileRoutesByFullPath {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock/inside': typeof HolodockInsideRoute
+  '/pod/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
@@ -118,6 +132,8 @@ export interface FileRoutesByTo {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock/inside': typeof HolodockInsideRoute
+  '/pod/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
@@ -135,6 +151,8 @@ export interface FileRoutesById {
   '/holodock': typeof HolodockRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/holodock_/inside': typeof HolodockInsideRoute
+  '/pod_/me': typeof PodMeRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
@@ -153,6 +171,8 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock/inside'
+    | '/pod/me'
     | '/reserve/thanks'
     | '/studio/live'
     | '/studio/waitlist'
@@ -169,6 +189,8 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock/inside'
+    | '/pod/me'
     | '/reserve/thanks'
     | '/studio/live'
     | '/studio/waitlist'
@@ -185,6 +207,8 @@ export interface FileRouteTypes {
     | '/holodock'
     | '/platform'
     | '/pod'
+    | '/holodock_/inside'
+    | '/pod_/me'
     | '/reserve/thanks'
     | '/studio/live'
     | '/studio/waitlist'
@@ -202,6 +226,8 @@ export interface RootRouteChildren {
   HolodockRoute: typeof HolodockRoute
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
+  HolodockInsideRoute: typeof HolodockInsideRoute
+  PodMeRoute: typeof PodMeRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
   StudioLiveRoute: typeof StudioLiveRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
@@ -254,6 +280,20 @@ declare module '@tanstack/react-router' {
       path: '/pod'
       fullPath: '/pod'
       preLoaderRoute: typeof PodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/holodock_/inside': {
+      id: '/holodock_/inside'
+      path: '/holodock/inside'
+      fullPath: '/holodock/inside'
+      preLoaderRoute: typeof HolodockInsideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pod_/me': {
+      id: '/pod_/me'
+      path: '/pod/me'
+      fullPath: '/pod/me'
+      preLoaderRoute: typeof PodMeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reserve/': {
@@ -322,6 +362,8 @@ const rootRouteChildren: RootRouteChildren = {
   HolodockRoute: HolodockRoute,
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
+  HolodockInsideRoute: HolodockInsideRoute,
+  PodMeRoute: PodMeRoute,
   ReserveThanksRoute: ReserveThanksRoute,
   StudioLiveRoute: StudioLiveRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
