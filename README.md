@@ -153,8 +153,10 @@ Lovable services are used at runtime or build time.
 4. **Stripe.** Add a webhook endpoint `https://<site>/api/stripe/webhook` for
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`
    and `charge.refunded`; put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-5. **Cron.** `vercel.json` runs `/api/cron/funnel` every 15 minutes (needs a
-   Pro plan; Hobby allows daily). Set `CRON_SECRET`.
+5. **Cron.** Due nurture emails go out when `/api/cron/funnel` is called with
+   `Authorization: Bearer $CRON_SECRET`. `vercel.json` calls it daily (the
+   Hobby limit); `.github/workflows/funnel-cron.yml` calls it every 15 minutes
+   once the repo has secret `CRON_SECRET` and variable `SITE_URL`.
 6. Set the rest of `.env.example`, deploy, then point the domain at Vercel.
 
 ## Waitlist funnel
