@@ -6,6 +6,8 @@ export const SITE = {
   jurisdiction: "England and Wales",
   address: "3rd Floor, 86–90 Paul Street, London EC2A 4NE",
   contactEmail: "hello@infinityidlabs.xyz",
+  /** Canonical production origin (the apex 308s here). No trailing slash. */
+  url: "https://www.infinityidlabs.xyz",
 } as const;
 
 export const CONTACT_MAILTO = `mailto:${SITE.contactEmail}`;

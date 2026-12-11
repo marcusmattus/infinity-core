@@ -467,7 +467,7 @@ const MAT_SPECS: Array<[string, ReactNode]> = [
   ["Made for", "Work and gaming desks: keyboard, mouse and Pod on one surface"],
   ["Surface", "[MATERIAL]"],
   ["Certification", "Not certified yet"],
-  ["Price", "[PRICE] · sold separately from the Pod"],
+  ["Price", "To be announced · sold separately from the Pod"],
 ];
 
 function MatTarget() {
@@ -620,7 +620,7 @@ export function PodOpenQuestions() {
             ))}
           </dl>
           <p className="mt-6 text-[0.875rem] text-ash">
-            Ship date: [SHIP DATE]. Price and editions are on the reserve page.
+            Ship date to be announced. Deposits and editions are on the reserve page.
           </p>
         </div>
       </div>

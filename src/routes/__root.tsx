@@ -12,6 +12,13 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SITE } from "@/lib/site";
+import { podOgImage } from "@/components/pod/assets";
+
+// Default share card for every page that does not set its own. Social crawlers
+// need an absolute URL, so the hashed asset path is joined to the site origin.
+const DEFAULT_OG = podOgImage();
+const DEFAULT_OG_URL = DEFAULT_OG ? new URL(DEFAULT_OG, SITE.url).toString() : null;
 
 function NotFoundComponent() {
   return (
@@ -91,7 +98,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "The human interface layer for the next computing era.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: SITE.name },
+      { property: "og:url", content: SITE.url },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(DEFAULT_OG_URL
+        ? [
+            { property: "og:image", content: DEFAULT_OG_URL },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+            { name: "twitter:image", content: DEFAULT_OG_URL },
+          ]
+        : []),
       // Tints the browser UI on mobile (Chrome/Android address bar, iOS PWA
       // status bar) to the same infinity black the page sits on.
       { name: "theme-color", content: "#09090B" },
