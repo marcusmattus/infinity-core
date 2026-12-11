@@ -7,6 +7,7 @@ import "@tanstack/react-start/server-only";
  * email API three calls later.
  */
 export type WaitlistConfig = {
+  /** Resend API key (re_…). */
   apiKey: string;
   from: { name: string; address: string };
   senderDomain: string;
@@ -39,7 +40,7 @@ export function readWaitlistConfig(): WaitlistConfig {
   if (!domain) throw new Error("WAITLIST_FROM_ADDRESS must be a full email address.");
 
   return {
-    apiKey: required("LOVABLE_API_KEY"),
+    apiKey: required("RESEND_API_KEY"),
     from: { name: optional("WAITLIST_FROM_NAME") ?? "InfinityID Labs", address },
     senderDomain: domain,
     replyTo: optional("WAITLIST_REPLY_TO"),
@@ -50,7 +51,7 @@ export function readWaitlistConfig(): WaitlistConfig {
 }
 
 /**
- * The dashboard's shared secret. Deliberately separate from the Supabase keys:
+ * The dashboard's shared secret. Deliberately separate from the database URL:
  * it gates reads of subscriber data, so it must be rotatable on its own.
  */
 export function readAdminToken(): string {

@@ -17,6 +17,7 @@ import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
 import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
+import { Route as StudioLiveRouteImport } from './routes/studio.live'
 import { Route as StudioWaitlistRouteImport } from './routes/studio.waitlist'
 import { Route as WaitlistIndexRouteImport } from './routes/waitlist.index'
 import { Route as WaitlistConfirmedRouteImport } from './routes/waitlist.confirmed'
@@ -63,6 +64,11 @@ const ReserveThanksRoute = ReserveThanksRouteImport.update({
   path: '/reserve/thanks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudioLiveRoute = StudioLiveRouteImport.update({
+  id: '/studio/live',
+  path: '/studio/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudioWaitlistRoute = StudioWaitlistRouteImport.update({
   id: '/studio/waitlist',
   path: '/studio/waitlist',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
+  '/studio/live': typeof StudioLiveRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
   '/waitlist/unsubscribe': typeof WaitlistUnsubscribeRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
+    | '/studio/live'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
     | '/waitlist/unsubscribe'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
+  StudioLiveRoute: typeof StudioLiveRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
   WaitlistConfirmedRoute: typeof WaitlistConfirmedRoute
   WaitlistUnsubscribeRoute: typeof WaitlistUnsubscribeRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReserveThanksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/studio/live': {
+      id: '/studio/live'
+      path: '/studio/live'
+      fullPath: '/studio/live'
+      preLoaderRoute: typeof StudioLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studio/waitlist': {
       id: '/studio/waitlist'
       path: '/studio/waitlist'
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
   ReserveThanksRoute: ReserveThanksRoute,
+  StudioLiveRoute: StudioLiveRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
   WaitlistConfirmedRoute: WaitlistConfirmedRoute,
   WaitlistUnsubscribeRoute: WaitlistUnsubscribeRoute,

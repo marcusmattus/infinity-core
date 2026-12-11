@@ -10,24 +10,21 @@ const leadSchema = z.object({
 export const submitDevLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => leadSchema.parse(input))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { sql } = await import("./sql.server");
 
-    const { data: row, error } = await supabaseAdmin
-      .from("dev_leads")
-      .insert({
-        objective: data.objective,
-        deployment: data.deployment,
-        email: data.email,
-      })
-      .select("access_key")
-      .single();
-
-    if (error) {
-      console.error("dev_lead insert failed", error.message);
+    let accessKey: string;
+    try {
+      const [row] = await sql<{ access_key: string }[]>`
+        insert into dev_leads (objective, deployment, email)
+        values (${data.objective}, ${data.deployment}, ${data.email})
+        returning access_key
+      `;
+      if (!row) throw new Error("no row returned");
+      accessKey = row.access_key;
+    } catch (error) {
+      console.error("dev_lead insert failed", error instanceof Error ? error.message : error);
       throw new Error("Could not register your developer access request.");
     }
-
-    const accessKey = row.access_key as string;
 
     // The access form is the top of the waitlist funnel: the same answers
     // become the subscriber's persona and deployment. A mail failure must

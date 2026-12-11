@@ -1,5 +1,4 @@
 import "@tanstack/react-start/server-only";
-import { setEmailUnsubscribe } from "@lovable.dev/email-js";
 import {
   confirmUrl,
   readIpSalt,
@@ -8,7 +7,9 @@ import {
   statusUrl,
   unsubscribeUrl,
 } from "./config.server";
-import { logEvent, waitlistDb, type BroadcastRow, type SubscriberRow } from "./db.server";
+import { isUniqueViolation, sql } from "@/lib/sql.server";
+import { logEvent, type BroadcastRow, type SubscriberRow } from "./db.server";
+import { scheduleDrip } from "./drip.server";
 import { sendEmail } from "./mailer.server";
 import { broadcastEmail, confirmEmail, welcomeEmail } from "./templates.server";
 import {
@@ -48,19 +49,21 @@ export async function hashSignupSource(ip: string): Promise<string> {
 }
 
 async function recentSignupsFrom(ipHash: string): Promise<number> {
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("id", { count: "exact", head: true })
-    .eq("signup_ip_hash", ipHash)
-    .gte("created_at", since);
-  // A failed count must not lock everyone out; the honeypot and double
-  // opt-in still stand behind it.
-  if (error) {
-    console.error("[waitlist] rate-limit count failed:", error.message);
+  try {
+    const [row] = await sql<{ n: string }[]>`
+      select count(*) as n from waitlist_subscribers
+      where signup_ip_hash = ${ipHash} and created_at >= now() - interval '1 hour'
+    `;
+    return Number(row?.n ?? 0);
+  } catch (error) {
+    // A failed count must not lock everyone out; the honeypot and double
+    // opt-in still stand behind it.
+    console.error(
+      "[waitlist] rate-limit count failed:",
+      error instanceof Error ? error.message : error,
+    );
     return 0;
   }
-  return count ?? 0;
 }
 
 /** "a.b+promo@gmail.com" and "ab@gmail.com" are one inbox. Used only to stop self-referral. */
@@ -73,13 +76,16 @@ function inboxKey(email: string): string {
 
 async function findReferrer(code: string | undefined): Promise<SubscriberRow | null> {
   if (!code || !REFERRAL_CODE_PATTERN.test(code)) return null;
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("referral_code", code)
-    .maybeSingle();
-  if (error) {
-    console.error("[waitlist] referrer lookup failed:", error.message);
+  let data: SubscriberRow | undefined;
+  try {
+    [data] = await sql<SubscriberRow[]>`
+      select * from waitlist_subscribers where referral_code = ${code}
+    `;
+  } catch (error) {
+    console.error(
+      "[waitlist] referrer lookup failed:",
+      error instanceof Error ? error.message : error,
+    );
     return null;
   }
   // Only a confirmed subscriber's link counts: it is the confirmed page that
@@ -112,14 +118,10 @@ export type JoinResult =
   | { state: "blocked"; reason: "complained" };
 
 async function findByEmail(email: string): Promise<SubscriberRow | null> {
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("email", email)
-    .maybeSingle();
-
-  if (error) throw new Error(`waitlist lookup failed: ${error.message}`);
-  return data;
+  const [row] = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where email = ${email}
+  `;
+  return row ?? null;
 }
 
 async function sendConfirmation(row: SubscriberRow): Promise<"sent" | "failed"> {
@@ -142,10 +144,7 @@ async function sendConfirmation(row: SubscriberRow): Promise<"sent" | "failed"> 
     return "failed";
   }
 
-  await waitlistDb
-    .from("waitlist_subscribers")
-    .update({ last_emailed_at: new Date().toISOString() })
-    .eq("id", row.id);
+  await sql`update waitlist_subscribers set last_emailed_at = now() where id = ${row.id}`;
   await logEvent(row.id, "confirm_requested", { messageId: outcome.messageId });
   return "sent";
 }
@@ -169,29 +168,31 @@ export async function join(input: JoinInput): Promise<JoinResult> {
     const referredBy =
       referrer && inboxKey(referrer.email) !== inboxKey(email) ? referrer.id : null;
 
-    const row = {
-      email,
-      source: input.source,
-      ...(input.persona ? { persona: input.persona } : {}),
-      ...(input.deployment ? { deployment: input.deployment } : {}),
-      ...(input.name ? { name: input.name } : {}),
-      ...(input.company ? { company: input.company } : {}),
-      ...(input.tags?.length ? { tags: input.tags } : {}),
-      ...(input.utm ? { utm: input.utm } : {}),
-      ...(input.referrer ? { referrer: input.referrer } : {}),
-      ...(input.accessKey ? { access_key: input.accessKey } : {}),
-      ...(referredBy ? { referred_by: referredBy } : {}),
-      ...(input.ipHash ? { signup_ip_hash: input.ipHash } : {}),
-    };
-
     // Two tries: the second covers a referral-code collision, which the
     // database answers with a fresh default on the retry.
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const { data, error } = await waitlistDb
-        .from("waitlist_subscribers")
-        .insert(row)
-        .select("*")
-        .single();
+      let data: SubscriberRow | undefined;
+      try {
+        [data] = await sql<SubscriberRow[]>`
+          insert into waitlist_subscribers (
+            email, source, persona, deployment, name, company, tags, utm,
+            referrer, access_key, referred_by, signup_ip_hash
+          ) values (
+            ${email}, ${input.source}, ${input.persona ?? "unspecified"},
+            ${input.deployment ?? null}, ${input.name ?? null}, ${input.company ?? null},
+            ${input.tags ?? []}, ${sql.json(input.utm ?? {})}, ${input.referrer ?? null},
+            ${input.accessKey ?? null}, ${referredBy}, ${input.ipHash ?? null}
+          )
+          returning *
+        `;
+      } catch (error) {
+        // 23505 on the email means the same address arrived twice at once (a
+        // double click, two tabs): the other request created the row, so
+        // carry on as a re-join.
+        if (isUniqueViolation(error, "email")) break;
+        if (isUniqueViolation(error) && attempt === 0) continue;
+        throw error;
+      }
 
       if (data) {
         await logEvent(data.id, "signup", {
@@ -204,13 +205,7 @@ export async function join(input: JoinInput): Promise<JoinResult> {
         await sendConfirmation(data);
         return { state: "confirmation_sent" };
       }
-
-      // 23505 on the email means the same address arrived twice at once (a
-      // double click, two tabs): the other request created the row, so carry
-      // on as a re-join.
-      if (error?.code === "23505" && error.message.includes("email")) break;
-      if (error?.code === "23505" && attempt === 0) continue;
-      throw new Error(`waitlist insert failed: ${error?.message ?? "no row"}`);
+      throw new Error("waitlist insert failed: no row returned");
     }
 
     const raced = await findByEmail(email);
@@ -226,7 +221,7 @@ export async function join(input: JoinInput): Promise<JoinResult> {
   if (existing.status === "complained") return { state: "blocked", reason: "complained" };
 
   // Late answers enrich the record; a blank field never overwrites a known one.
-  const enrichment: Partial<SubscriberRow> = {
+  const enrichment: Record<string, string | string[]> = {
     ...(input.persona && existing.persona === "unspecified" ? { persona: input.persona } : {}),
     ...(input.deployment && !existing.deployment ? { deployment: input.deployment } : {}),
     ...(input.name && !existing.name ? { name: input.name } : {}),
@@ -236,7 +231,7 @@ export async function join(input: JoinInput): Promise<JoinResult> {
   };
 
   if (Object.keys(enrichment).length > 0) {
-    await waitlistDb.from("waitlist_subscribers").update(enrichment).eq("id", existing.id);
+    await sql`update waitlist_subscribers set ${sql(enrichment)} where id = ${existing.id}`;
   }
 
   if (existing.status === "confirmed") {
@@ -248,10 +243,10 @@ export async function join(input: JoinInput): Promise<JoinResult> {
   // but only through a new confirmation — never by flipping status here.
   const reopened = existing.status !== "pending";
   if (reopened) {
-    await waitlistDb
-      .from("waitlist_subscribers")
-      .update({ status: "pending", unsubscribed_at: null })
-      .eq("id", existing.id);
+    await sql`
+      update waitlist_subscribers set status = 'pending', unsubscribed_at = null
+      where id = ${existing.id}
+    `;
   }
 
   const lastEmailed = existing.last_emailed_at ? Date.parse(existing.last_emailed_at) : 0;
@@ -270,13 +265,10 @@ export type ConfirmResult =
 
 /** The confirmation link. Single use: the token rotates once it is spent. */
 export async function confirm(token: string): Promise<ConfirmResult> {
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("confirm_token", token)
-    .maybeSingle();
-
-  if (error) throw new Error(`waitlist confirm lookup failed: ${error.message}`);
+  if (!token) return { ok: false, reason: "invalid" };
+  const [data] = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where confirm_token = ${token}
+  `;
   if (!data) return { ok: false, reason: "invalid" };
   if (data.status === "confirmed") {
     return {
@@ -287,16 +279,12 @@ export async function confirm(token: string): Promise<ConfirmResult> {
     };
   }
 
-  const { data: updated, error: updateError } = await waitlistDb
-    .from("waitlist_subscribers")
-    .update({ status: "confirmed", confirmed_at: new Date().toISOString() })
-    .eq("id", data.id)
-    .select("*")
-    .single();
-
-  if (updateError || !updated) {
-    throw new Error(`waitlist confirm failed: ${updateError?.message ?? "no row"}`);
-  }
+  const [updated] = await sql<SubscriberRow[]>`
+    update waitlist_subscribers set status = 'confirmed', confirmed_at = now()
+    where id = ${data.id}
+    returning *
+  `;
+  if (!updated) throw new Error("waitlist confirm failed: no row");
 
   await logEvent(updated.id, "confirmed", {});
 
@@ -326,11 +314,10 @@ export async function confirm(token: string): Promise<ConfirmResult> {
   });
 
   if (outcome.ok) {
-    await waitlistDb
-      .from("waitlist_subscribers")
-      .update({ last_emailed_at: new Date().toISOString() })
-      .eq("id", updated.id);
+    await sql`update waitlist_subscribers set last_emailed_at = now() where id = ${updated.id}`;
     await logEvent(updated.id, "welcomed", { messageId: outcome.messageId });
+    // Welcome is step 0 of the nurture sequence; the cron sends the rest.
+    await scheduleDrip(updated.id);
   } else {
     await logEvent(updated.id, "note", { kind: "welcome_send_failed", error: outcome.error });
   }
@@ -345,13 +332,16 @@ export async function confirm(token: string): Promise<ConfirmResult> {
 
 /* ------------------------------------------------------------------ standing */
 
-async function standingFor(row: SubscriberRow): Promise<Standing | null> {
-  const { data, error } = await waitlistDb.rpc("waitlist_standing", { p_subscriber_id: row.id });
-  if (error) {
-    console.error("[waitlist] standing failed:", error.message);
+export async function standingFor(row: SubscriberRow): Promise<Standing | null> {
+  let first: { queue_position: string; queue_total: string; referrals: string } | undefined;
+  try {
+    [first] = await sql<{ queue_position: string; queue_total: string; referrals: string }[]>`
+      select * from waitlist_standing(${row.id})
+    `;
+  } catch (error) {
+    console.error("[waitlist] standing failed:", error instanceof Error ? error.message : error);
     return null;
   }
-  const first = data?.[0];
   if (!first) return null;
   const config = readWaitlistConfig();
   return {
@@ -369,12 +359,9 @@ async function standingFor(row: SubscriberRow): Promise<Standing | null> {
  */
 export async function standingByCode(code: string): Promise<Standing | null> {
   if (!REFERRAL_CODE_PATTERN.test(code)) return null;
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("referral_code", code)
-    .maybeSingle();
-  if (error) throw new Error(`waitlist standing lookup failed: ${error.message}`);
+  const [data] = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where referral_code = ${code}
+  `;
   if (!data || data.status !== "confirmed") return null;
   return standingFor(data);
 }
@@ -382,38 +369,20 @@ export async function standingByCode(code: string): Promise<Standing | null> {
 export type UnsubscribeResult = { ok: true; email: string } | { ok: false; reason: "invalid" };
 
 export async function unsubscribe(token: string): Promise<UnsubscribeResult> {
-  const { data, error } = await waitlistDb
-    .from("waitlist_subscribers")
-    .select("*")
-    .eq("unsubscribe_token", token)
-    .maybeSingle();
-
-  if (error) throw new Error(`waitlist unsubscribe lookup failed: ${error.message}`);
+  if (!token) return { ok: false, reason: "invalid" };
+  const [data] = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers where unsubscribe_token = ${token}
+  `;
   if (!data) return { ok: false, reason: "invalid" };
 
   if (data.status !== "unsubscribed") {
-    await waitlistDb
-      .from("waitlist_subscribers")
-      .update({ status: "unsubscribed", unsubscribed_at: new Date().toISOString() })
-      .eq("id", data.id);
+    // Clearing drip_next_at stops the nurture sequence with it.
+    await sql`
+      update waitlist_subscribers
+      set status = 'unsubscribed', unsubscribed_at = now(), drip_next_at = null
+      where id = ${data.id}
+    `;
     await logEvent(data.id, "unsubscribed", { via: "link" });
-  }
-
-  // Tell the provider too, so a send that slips past our own check is still
-  // suppressed at the edge.
-  try {
-    const config = readWaitlistConfig();
-    if (!config.dryRun) {
-      await setEmailUnsubscribe(
-        { recipient: data.email, domain: config.senderDomain, subscribed: false },
-        { apiKey: config.apiKey },
-      );
-    }
-  } catch (providerError) {
-    console.error(
-      "[waitlist] provider unsubscribe failed:",
-      providerError instanceof Error ? providerError.message : providerError,
-    );
   }
 
   return { ok: true, email: data.email };
@@ -436,13 +405,13 @@ export async function applyProviderEvent(
     "email.resubscribed": { status: "confirmed" as const, event: "resubscribed" as const },
   }[type];
 
-  await waitlistDb
-    .from("waitlist_subscribers")
-    .update({
-      status: next.status,
-      ...(next.status === "unsubscribed" ? { unsubscribed_at: new Date().toISOString() } : {}),
-    })
-    .eq("id", row.id);
+  await sql`
+    update waitlist_subscribers set
+      status = ${next.status},
+      unsubscribed_at = ${next.status === "unsubscribed" ? sql`now()` : sql`unsubscribed_at`},
+      drip_next_at = ${next.status === "confirmed" ? sql`drip_next_at` : null}
+    where id = ${row.id}
+  `;
 
   await logEvent(row.id, next.event, { via: "provider", messageId });
 }
@@ -459,33 +428,25 @@ function describeSegment(segment: Segment): Record<string, unknown> {
 }
 
 /**
- * Narrows a confirmed-subscriber query to a segment. Generic over the builder
- * so the count, the batch read and anything else share one definition of who
- * is in the segment.
+ * The WHERE clause for a segment: confirmed subscribers, narrowed. One
+ * definition shared by the count and the batch read.
  */
-function narrow<
-  Q extends {
-    eq: (column: string, value: string) => Q;
-    contains: (column: string, value: string[]) => Q;
-    gte: (column: string, value: string) => Q;
-  },
->(query: Q, segment: Segment): Q {
-  let q = query.eq("status", "confirmed");
-  if (segment.persona) q = q.eq("persona", segment.persona);
-  if (segment.deployment) q = q.eq("deployment", segment.deployment);
-  if (segment.tags?.length) q = q.contains("tags", segment.tags);
-  if (segment.since) q = q.gte("created_at", segment.since);
-  return q;
+function segmentWhere(segment: Segment) {
+  return sql`
+    status = 'confirmed'
+    ${segment.persona ? sql`and persona = ${segment.persona}` : sql``}
+    ${segment.deployment ? sql`and deployment = ${segment.deployment}` : sql``}
+    ${segment.tags?.length ? sql`and tags @> ${segment.tags}::text[]` : sql``}
+    ${segment.since ? sql`and created_at >= ${segment.since}` : sql``}
+  `;
 }
 
-/** Confirmed subscribers only. Counted in the database, so it stays true past 1,000. */
+/** Confirmed subscribers only. Counted in the database. */
 export async function countSegment(segment: Segment): Promise<number> {
-  const { count, error } = await narrow(
-    waitlistDb.from("waitlist_subscribers").select("id", { count: "exact", head: true }),
-    segment,
-  );
-  if (error) throw new Error(`waitlist segment count failed: ${error.message}`);
-  return count ?? 0;
+  const [row] = await sql<{ n: string }[]>`
+    select count(*) as n from waitlist_subscribers where ${segmentWhere(segment)}
+  `;
+  return Number(row?.n ?? 0);
 }
 
 /* ---------------------------------------------------------------- broadcasts */
@@ -547,22 +508,15 @@ export async function sendBroadcast(input: BroadcastInput): Promise<BroadcastRes
 
   const recipients = await countSegment(input.segment);
 
-  const { data: broadcast, error } = await waitlistDb
-    .from("waitlist_broadcasts")
-    .insert({
-      subject: input.subject,
-      body: input.body,
-      ...(input.preheader ? { preheader: input.preheader } : {}),
-      segment: describeSegment(input.segment),
-      status: "sending",
-      recipient_count: recipients,
-    })
-    .select("*")
-    .single();
-
-  if (error || !broadcast) {
-    throw new Error(`could not record broadcast: ${error?.message ?? "no row"}`);
-  }
+  const [broadcast] = await sql<BroadcastRow[]>`
+    insert into waitlist_broadcasts (subject, body, preheader, segment, status, recipient_count)
+    values (
+      ${input.subject}, ${input.body}, ${input.preheader ?? null},
+      ${sql.json(describeSegment(input.segment) as Record<string, never>)}, 'sending', ${recipients}
+    )
+    returning *
+  `;
+  if (!broadcast) throw new Error("could not record broadcast: no row");
 
   return continueBroadcast(broadcast.id);
 }
@@ -575,13 +529,9 @@ export async function sendBroadcast(input: BroadcastInput): Promise<BroadcastRes
 export async function continueBroadcast(broadcastId: string): Promise<BroadcastResult> {
   const config = readWaitlistConfig();
 
-  const { data: broadcast, error } = await waitlistDb
-    .from("waitlist_broadcasts")
-    .select("*")
-    .eq("id", broadcastId)
-    .maybeSingle();
-
-  if (error) throw new Error(`broadcast lookup failed: ${error.message}`);
+  const [broadcast] = await sql<BroadcastRow[]>`
+    select * from waitlist_broadcasts where id = ${broadcastId}
+  `;
   if (!broadcast) throw new Error("No such broadcast.");
 
   const summary = (b: BroadcastRow, done: boolean): BroadcastResult => ({
@@ -594,28 +544,20 @@ export async function continueBroadcast(broadcastId: string): Promise<BroadcastR
 
   if (broadcast.status !== "sending") return summary(broadcast, true);
 
-  let query = narrow(
-    waitlistDb.from("waitlist_subscribers").select("*"),
-    broadcast.segment as Segment,
-  ).lte("created_at", broadcast.created_at);
+  // Keyset pagination on (created_at, id), so a retried batch never re-sends.
+  const after =
+    broadcast.cursor_created_at && broadcast.cursor_id
+      ? sql`and (created_at, id) > (${broadcast.cursor_created_at}::timestamptz, ${broadcast.cursor_id}::uuid)`
+      : sql``;
 
-  if (broadcast.cursor_created_at && broadcast.cursor_id) {
-    // Keyset pagination on (created_at, id). Quoted, because a timestamp's
-    // "+00:00" and ":" would otherwise be read as filter syntax.
-    const at = broadcast.cursor_created_at;
-    query = query.or(
-      `created_at.gt."${at}",and(created_at.eq."${at}",id.gt.${broadcast.cursor_id})`,
-    );
-  }
-
-  const { data: batch, error: batchError } = await query
-    .order("created_at", { ascending: true })
-    .order("id", { ascending: true })
-    .limit(BROADCAST_BATCH);
-
-  if (batchError) throw new Error(`broadcast batch query failed: ${batchError.message}`);
-
-  const rows = batch ?? [];
+  const rows = await sql<SubscriberRow[]>`
+    select * from waitlist_subscribers
+    where ${segmentWhere(broadcast.segment as Segment)}
+      and created_at <= ${broadcast.created_at}
+      ${after}
+    order by created_at, id
+    limit ${BROADCAST_BATCH}
+  `;
   const deliveries: Array<{
     broadcast_id: string;
     subscriber_id: string;
@@ -657,24 +599,33 @@ export async function continueBroadcast(broadcastId: string): Promise<BroadcastR
 
   // Three bulk writes per batch instead of three per recipient.
   if (deliveries.length) {
-    await waitlistDb
-      .from("waitlist_deliveries")
-      .upsert(deliveries, { onConflict: "broadcast_id,subscriber_id" });
+    const values = deliveries.map((d) => ({
+      broadcast_id: d.broadcast_id,
+      subscriber_id: d.subscriber_id,
+      status: d.status,
+      message_id: d.message_id ?? null,
+      error: d.error ?? null,
+    }));
+    await sql`
+      insert into waitlist_deliveries ${sql(values)}
+      on conflict (broadcast_id, subscriber_id) do update set
+        status = excluded.status, message_id = excluded.message_id, error = excluded.error
+    `;
   }
   if (sentIds.length) {
-    await waitlistDb
-      .from("waitlist_subscribers")
-      .update({ last_emailed_at: new Date().toISOString() })
-      .in("id", sentIds);
-    const { error: eventsError } = await waitlistDb.from("waitlist_events").insert(
-      sentIds.map((id) => ({
-        subscriber_id: id,
-        type: "broadcast_sent",
-        detail: { broadcastId: broadcast.id, subject: broadcast.subject },
-      })),
-    );
-    if (eventsError)
-      console.error("[waitlist] could not log broadcast events:", eventsError.message);
+    await sql`update waitlist_subscribers set last_emailed_at = now() where id = any(${sentIds}::uuid[])`;
+    try {
+      const detail = sql.json({ broadcastId: broadcast.id, subject: broadcast.subject });
+      await sql`
+        insert into waitlist_events (subscriber_id, type, detail)
+        select unnest(${sentIds}::uuid[]), 'broadcast_sent', ${detail}
+      `;
+    } catch (eventsError) {
+      console.error(
+        "[waitlist] could not log broadcast events:",
+        eventsError instanceof Error ? eventsError.message : eventsError,
+      );
+    }
   }
 
   const sent = broadcast.sent_count + sentIds.length;
@@ -682,26 +633,19 @@ export async function continueBroadcast(broadcastId: string): Promise<BroadcastR
   const last = rows[rows.length - 1];
   const done = rows.length < BROADCAST_BATCH;
 
-  const { data: updated, error: updateError } = await waitlistDb
-    .from("waitlist_broadcasts")
-    .update({
-      sent_count: sent,
-      failed_count: failed,
-      ...(last ? { cursor_created_at: last.created_at, cursor_id: last.id } : {}),
-      ...(done
-        ? {
-            status: failed > 0 && sent === 0 ? "failed" : "sent",
-            sent_at: new Date().toISOString(),
-          }
-        : {}),
-    })
-    .eq("id", broadcast.id)
-    .select("*")
-    .single();
-
-  if (updateError || !updated) {
-    throw new Error(`could not record broadcast progress: ${updateError?.message ?? "no row"}`);
-  }
+  const finalStatus = failed > 0 && sent === 0 ? "failed" : "sent";
+  const [updated] = await sql<BroadcastRow[]>`
+    update waitlist_broadcasts set
+      sent_count = ${sent},
+      failed_count = ${failed},
+      cursor_created_at = ${last ? last.created_at : sql`cursor_created_at`},
+      cursor_id = ${last ? last.id : sql`cursor_id`},
+      status = ${done ? finalStatus : sql`status`},
+      sent_at = ${done ? sql`now()` : sql`sent_at`}
+    where id = ${broadcast.id}
+    returning *
+  `;
+  if (!updated) throw new Error("could not record broadcast progress: no row");
 
   return summary(updated, done);
 }

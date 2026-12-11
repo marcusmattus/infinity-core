@@ -14,7 +14,7 @@ const DESCRIPTION =
 
 /**
  * The device list. Each device and add-on has its own Stripe Payment Link, on
- * its own system. The waitlist (Supabase) never depends on it, and it never
+ * its own system. The waitlist (Postgres) never depends on it, and it never
  * looks anyone up on the waitlist.
  */
 export const Route = createFileRoute("/reserve/")({
