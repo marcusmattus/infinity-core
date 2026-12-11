@@ -120,7 +120,7 @@ export function confirmEmail(config: WaitlistConfig, href: string): RenderedEmai
         .join(""),
       cta: { label: "Confirm my email", href },
       unsubscribeHref: null,
-      footerNote: "You received this because someone entered this address on infinityid.labs.",
+      footerNote: "You received this because someone entered this address on infinityidlabs.xyz.",
     }),
     text: `${body.join("\n\n")}\n\nConfirm: ${href}\n`,
   };

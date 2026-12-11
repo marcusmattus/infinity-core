@@ -6,7 +6,9 @@ import { WaitlistOutcome } from "@/components/waitlist/WaitlistOutcome";
 
 export const Route = createFileRoute("/waitlist/unsubscribed")({
   validateSearch: z.object({ state: z.enum(["invalid"]).optional() }),
-  head: () => ({ meta: [{ title: "Unsubscribed — InfinityID Labs" }] }),
+  head: () => ({
+    meta: [{ title: "Unsubscribed — InfinityID Labs" }, { name: "robots", content: "noindex" }],
+  }),
   component: Unsubscribed,
 });
 
