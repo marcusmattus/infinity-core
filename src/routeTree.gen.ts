@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
@@ -41,6 +42,11 @@ const DevkitRoute = DevkitRouteImport.update({
 const HolodockRoute = HolodockRouteImport.update({
   id: '/holodock',
   path: '/holodock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformRoute = PlatformRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
   '/reserve/thanks': typeof ReserveThanksRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/platform'
     | '/pod'
     | '/reserve/thanks'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   DevkitRoute: typeof DevkitRoute
   HolodockRoute: typeof HolodockRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/holodock'
       fullPath: '/holodock'
       preLoaderRoute: typeof HolodockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/platform': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   DevkitRoute: DevkitRoute,
   HolodockRoute: HolodockRoute,
+  HowItWorksRoute: HowItWorksRoute,
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
   ReserveThanksRoute: ReserveThanksRoute,

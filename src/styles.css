@@ -493,3 +493,132 @@
   outline: 2px solid var(--blue-light);
   outline-offset: 3px;
 }
+
+/* ---------------------------------------------------------------- journey */
+
+/*
+ * /how-it-works — the scroll explainer. The gold journey line reads its node
+ * positions from the DOM, so these variables are the only place the line's
+ * x positions are set. Mobile: one straight rail 24px in. Desktop: the line
+ * weaves between --j-x-a and --j-x-b in the gutter right of the copy column,
+ * then drops to a left rail (--j-rail) for the funnel.
+ */
+.journey {
+  --j-rail: 24px;
+  --j-col-start: 56px;
+  --j-funnel-start: 56px;
+  --j-x-a: var(--j-rail);
+  --j-x-b: var(--j-rail);
+}
+
+@media (min-width: 1024px) {
+  .journey {
+    --j-pad: 2.5rem;
+    --j-col: min(500px, 35vw);
+    --j-rail: 40px;
+    --j-col-start: var(--j-pad);
+    --j-funnel-start: 112px;
+    --j-x-a: calc(var(--j-pad) + var(--j-col) + 48px);
+    --j-x-b: calc(var(--j-x-a) + 72px);
+  }
+}
+
+/* The copy column: right of the rail on mobile, left of the gutter on desktop. */
+.j-col {
+  padding-left: var(--j-col-start);
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .j-col {
+    padding-right: 0;
+    width: calc(var(--j-pad) + var(--j-col));
+  }
+}
+
+.j-funnel {
+  padding-left: var(--j-funnel-start);
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .j-funnel {
+    padding-right: 12rem;
+  }
+}
+
+/* Node anchors sit inside a card, so they are offset from the card's own left edge. */
+.j-at-a {
+  left: calc(var(--j-x-a) - var(--j-col-start));
+}
+.j-at-b {
+  left: calc(var(--j-x-b) - var(--j-col-start));
+}
+.j-at-rail {
+  left: calc(var(--j-rail) - var(--j-funnel-start));
+}
+/* Waypoints sit directly in a full-width band. */
+.j-band-a {
+  left: var(--j-x-a);
+}
+.j-band-rail {
+  left: var(--j-rail);
+}
+
+/* A card waits, dim, until the line reaches its node. */
+.j-card {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.j-card[data-reached="false"] {
+  opacity: 0.18;
+  transform: translateY(14px);
+}
+/* Funnel cards hold the line's end point, so they only fade. */
+.j-funnel .j-card[data-reached="false"] {
+  transform: none;
+}
+
+@keyframes j-pulse-once {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--gold) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 22px transparent;
+  }
+}
+.j-pulse-once {
+  animation: j-pulse-once 1.4s ease-out 1;
+}
+
+@keyframes j-dot-pulse {
+  0% {
+    r: 6;
+    opacity: 0.9;
+  }
+  100% {
+    r: 22;
+    opacity: 0;
+  }
+}
+.j-dot-pulse {
+  animation: j-dot-pulse 1.6s ease-out 0.4s 1 both;
+}
+
+@keyframes j-pin-drop {
+  from {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j-card[data-reached="false"] {
+    transform: none;
+  }
+}
