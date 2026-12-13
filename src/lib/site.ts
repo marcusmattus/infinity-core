@@ -12,12 +12,11 @@ export const CONTACT_MAILTO = `mailto:${SITE.contactEmail}`;
 
 /**
  * Base URL of the HoloDock & Pod product site (holodock-web, a separate app).
- * Set VITE_PRODUCT_SITE_URL once it has its own domain; until then it falls
- * back to the current Vercel deploy. No trailing slash.
+ * Lives at holodock.tech. VITE_PRODUCT_SITE_URL overrides it, e.g. to point a
+ * preview deploy at a holodock-web preview. No trailing slash.
  */
 export const PRODUCT_SITE = (
-  (import.meta.env["VITE_PRODUCT_SITE_URL"] as string | undefined) ||
-  "https://holodock-web-cyan.vercel.app"
+  (import.meta.env["VITE_PRODUCT_SITE_URL"] as string | undefined) || "https://holodock.tech"
 ).replace(/\/+$/, "");
 
 /** Where the company site sends people who want the hardware. */
