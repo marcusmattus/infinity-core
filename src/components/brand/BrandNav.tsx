@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/infinity/Wordmark";
-import { CONTACT_MAILTO } from "@/lib/site";
+import { PRODUCT_LINKS } from "@/lib/site";
 
 const LINKS: Array<{ href: string; label: string }> = [
-  { href: "#platform", label: "Platform" },
-  { href: "#holodock", label: "HoloDock" },
-  { href: "#app", label: "App" },
-  { href: "/pod", label: "Pod" },
+  { href: "/#platform", label: "Platform" },
+  { href: "/spatialos", label: "SpatialOS" },
+  { href: "/code", label: "Code" },
+  { href: "/mcp", label: "MCP" },
   { href: "/devkit", label: "Dev Kit" },
-  { href: "#pillars", label: "Pillars" },
-  { href: "#waitlist", label: "Waitlist" },
-  { href: "#company", label: "Company" },
+  { href: PRODUCT_LINKS.holodock, label: "HoloDock" },
+  { href: "/#company", label: "Company" },
 ];
 
 /**
  * The landing header from the brand mockup: wordmark left, plain links in the
- * middle, one gold pill on the right. `base` prefixes the anchors so the same
- * header works on routes other than the index.
+ * middle, one gold pill on the right. Every link is a full path, so the same
+ * header works on any route. Hardware links go to the product site.
  */
 export function BrandNav({ base = "" }: { base?: string }) {
+  // `base` only decides where the wordmark points: "#top" on the index, "/" elsewhere.
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -45,7 +45,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
           {LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href.startsWith("/") ? link.href : `${base}${link.href}`}
+              href={link.href}
               className="text-[0.8125rem] font-semibold text-white transition-colors hover:text-blue-light"
             >
               {link.label}
@@ -55,10 +55,10 @@ export function BrandNav({ base = "" }: { base?: string }) {
 
         <div className="flex items-center gap-2">
           <a
-            href={CONTACT_MAILTO}
+            href={PRODUCT_LINKS.buyHolodock}
             className="hidden rounded-full bg-gold px-5 py-2.5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-gold-light sm:inline-flex"
           >
-            Get in touch
+            Buy HoloDock
           </a>
           <button
             type="button"
@@ -83,7 +83,7 @@ export function BrandNav({ base = "" }: { base?: string }) {
           {LINKS.map((link) => (
             <li key={link.href}>
               <a
-                href={link.href.startsWith("/") ? link.href : `${base}${link.href}`}
+                href={link.href}
                 onClick={() => setOpen(false)}
                 className="block border-b border-graphite py-4 text-sm font-semibold text-white"
               >
@@ -92,8 +92,11 @@ export function BrandNav({ base = "" }: { base?: string }) {
             </li>
           ))}
           <li>
-            <a href={CONTACT_MAILTO} className="block py-4 text-sm font-semibold text-gold">
-              Get in touch
+            <a
+              href={PRODUCT_LINKS.buyHolodock}
+              className="block py-4 text-sm font-semibold text-gold"
+            >
+              Buy HoloDock
             </a>
           </li>
         </ul>
