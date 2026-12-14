@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import "@tanstack/react-start/server-only";
 
 /**
@@ -42,7 +43,7 @@ export function readWaitlistConfig(): WaitlistConfig {
     from: { name: optional("WAITLIST_FROM_NAME") ?? "InfinityID Labs", address },
     senderDomain: domain,
     replyTo: optional("WAITLIST_REPLY_TO"),
-    siteUrl: (optional("SITE_URL") ?? "https://infinityid.labs").replace(/\/+$/, ""),
+    siteUrl: (optional("SITE_URL") ?? SITE.url).replace(/\/+$/, ""),
     postalAddress: optional("WAITLIST_POSTAL_ADDRESS"),
     dryRun: process.env["WAITLIST_EMAIL_DRY_RUN"] === "1",
   };

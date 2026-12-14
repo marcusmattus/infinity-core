@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { PageHeader } from "@/components/infinity/PageHeader";
@@ -28,7 +29,9 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/pod")({
   validateSearch: searchSchema,
   head: () => {
-    const og = podOgImage();
+    const ogPath = podOgImage();
+    // Crawlers need an absolute URL for the share card.
+    const og = ogPath ? new URL(ogPath, SITE.url).toString() : null;
     const hero = podImage("pod-hero-void");
     return {
       meta: [
