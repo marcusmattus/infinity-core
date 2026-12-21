@@ -123,7 +123,18 @@ async function findByEmail(email: string): Promise<SubscriberRow | null> {
 }
 
 async function sendConfirmation(row: SubscriberRow): Promise<"sent" | "failed"> {
-  const config = readWaitlistConfig();
+  // The row is already saved by now. Missing mail settings must not turn a
+  // stored signup into an error on the form: treat them like a failed send,
+  // which the dashboard shows and a later re-join retries.
+  let config: ReturnType<typeof readWaitlistConfig>;
+  try {
+    config = readWaitlistConfig();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("[waitlist] confirmation not sent:", message);
+    await logEvent(row.id, "note", { kind: "confirm_send_failed", error: message });
+    return "failed";
+  }
   const email = confirmEmail(config, confirmUrl(config.siteUrl, row.confirm_token));
 
   const outcome = await sendEmail(config, {
