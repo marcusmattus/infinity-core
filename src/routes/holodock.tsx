@@ -97,6 +97,13 @@ function HoloDockPage() {
                 Skip to the interactive explorer
                 <span aria-hidden>→</span>
               </a>
+              <a
+                href="/how-it-works"
+                className="label-mono mt-8 ml-3 inline-flex items-center gap-2 border border-border px-4 py-3 text-gold transition-colors hover:border-gold"
+              >
+                How it works, in one scroll
+                <span aria-hidden>→</span>
+              </a>
 
               <dl className="mt-14 grid max-w-3xl gap-px bg-border sm:grid-cols-3">
                 {[

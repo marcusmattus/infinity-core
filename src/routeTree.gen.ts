@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as CodeRouteImport } from './routes/code'
 import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
@@ -49,6 +50,11 @@ const DevkitRoute = DevkitRouteImport.update({
 const HolodockRoute = HolodockRouteImport.update({
   id: '/holodock',
   path: '/holodock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/mcp'
     | '/platform'
     | '/pod'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/mcp'
     | '/platform'
     | '/pod'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/devkit'
     | '/holodock'
+    | '/how-it-works'
     | '/mcp'
     | '/platform'
     | '/pod'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   CodeRoute: typeof CodeRoute
   DevkitRoute: typeof DevkitRoute
   HolodockRoute: typeof HolodockRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   McpRoute: typeof McpRoute
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/holodock'
       fullPath: '/holodock'
       preLoaderRoute: typeof HolodockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodeRoute: CodeRoute,
   DevkitRoute: DevkitRoute,
   HolodockRoute: HolodockRoute,
+  HowItWorksRoute: HowItWorksRoute,
   McpRoute: McpRoute,
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
