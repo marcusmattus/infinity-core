@@ -1,20 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BrandNav } from "@/components/brand/BrandNav";
 import {
-  AppSection,
   BrandFooter,
-  BrandHero,
   ContactBand,
-  HoloDockPanel,
-  PillarsBand,
   PlatformSection,
   WaitlistBand,
 } from "@/components/brand/LandingSections";
+import { BuildSection, HardwareSection } from "@/components/brand/HubSections";
+import {
+  ConnectSection,
+  DomeHero,
+  ExplainerScroll,
+  NovaSection,
+  RoadmapSection,
+} from "@/components/brand/StorySections";
 import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
 
 const TITLE = "InfinityID Labs — the interface leaves the screen";
 const DESCRIPTION =
-  "InfinityID Labs connects people, AI agents and the spaces around them — from your phone, to HoloDock, to the city. Join the HoloDock waitlist and reserve a unit from the first run.";
+  "InfinityID Labs builds SpatialOS and Nova, the agent inside it. Read the docs, build with code and MCP, try the dev kit, see the smart city and healthcare plans, or buy HoloDock.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,11 +39,14 @@ function Index() {
     <div className="min-h-screen bg-void">
       <BrandNav />
       <main>
-        <BrandHero />
+        <DomeHero />
         <PlatformSection />
-        <HoloDockPanel />
-        <AppSection />
-        <PillarsBand />
+        <NovaSection />
+        <ConnectSection />
+        <ExplainerScroll />
+        <BuildSection />
+        <HardwareSection />
+        <RoadmapSection />
         <WaitlistBand form={<WaitlistForm source="waitlist" />} />
         <ContactBand />
       </main>

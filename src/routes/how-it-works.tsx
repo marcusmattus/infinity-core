@@ -9,6 +9,7 @@ import { JourneyLine } from "@/components/journey/JourneyLine";
 import { JourneyStage } from "@/components/journey/JourneyStage";
 import { ChapterRail, JourneyFooter, JourneyNav } from "@/components/journey/JourneyChrome";
 import { APP_STORE_URL, CHAPTERS, EXPLAINERS, FIRST_FUNNEL } from "@/components/journey/chapters";
+import { PRODUCT_LINKS } from "@/lib/site";
 
 const TITLE = "How HoloDock works — the hologram computer | InfinityID Labs";
 const DESCRIPTION =
@@ -84,7 +85,7 @@ function HowItWorksPage() {
             ))}
           </dl>
           <a
-            href="/pod"
+            href={PRODUCT_LINKS.pod}
             className="group mt-5 flex items-center justify-between gap-4 rounded-[14px] border border-graphite bg-void/60 p-4 transition-colors hover:border-blue-light"
           >
             <span>
@@ -295,7 +296,7 @@ function WaitlistChapter({ reached }: { reached: number }) {
         <WaitlistForm source="holodock" askPersona={false} />
       </div>
       <a
-        href="/waitlist"
+        href={PRODUCT_LINKS.waitlist}
         className="mt-6 inline-block text-sm font-semibold text-blue-light hover:underline"
       >
         More about the waitlist
@@ -334,7 +335,7 @@ function DepositChapter({
           price={`${price(offers.holodock)} deposit`}
         >
           <a
-            href="/reserve#holodock"
+            href={PRODUCT_LINKS.buyHolodock}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
           >
             Reserve a HoloDock <ArrowRight className="size-4" />
@@ -357,13 +358,13 @@ function DepositChapter({
           price={`${price(offers.pod)} deposit`}
         >
           <a
-            href="/reserve#pod"
+            href={PRODUCT_LINKS.buyPod}
             className="inline-flex h-11 items-center rounded-full border border-graphite px-5 text-sm font-semibold text-white transition-colors hover:border-gold hover:text-gold"
           >
             Reserve a Pod
           </a>
           <a
-            href="/reserve#mat"
+            href={PRODUCT_LINKS.buyMat}
             className="label-mono mt-3 inline-flex w-fit items-center rounded-full border border-gold/50 px-3 py-1 text-gold hover:border-gold"
           >
             Mat, special add-on

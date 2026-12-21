@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as CodeRouteImport } from './routes/code'
 import { Route as DevkitRouteImport } from './routes/devkit'
 import { Route as HolodockRouteImport } from './routes/holodock'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PodRouteImport } from './routes/pod'
+import { Route as SpatialosRouteImport } from './routes/spatialos'
 import { Route as ReserveIndexRouteImport } from './routes/reserve.index'
 import { Route as ReserveThanksRouteImport } from './routes/reserve.thanks'
 import { Route as StudioWaitlistRouteImport } from './routes/studio.waitlist'
@@ -34,6 +37,11 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodeRoute = CodeRouteImport.update({
+  id: '/code',
+  path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevkitRoute = DevkitRouteImport.update({
   id: '/devkit',
   path: '/devkit',
@@ -49,6 +57,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
@@ -57,6 +70,11 @@ const PlatformRoute = PlatformRouteImport.update({
 const PodRoute = PodRouteImport.update({
   id: '/pod',
   path: '/pod',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpatialosRoute = SpatialosRouteImport.update({
+  id: '/spatialos',
+  path: '/spatialos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReserveIndexRoute = ReserveIndexRouteImport.update({
@@ -98,11 +116,14 @@ const WaitlistUnsubscribedRoute = WaitlistUnsubscribedRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/spatialos': typeof SpatialosRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -114,11 +135,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/spatialos': typeof SpatialosRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -131,11 +155,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/code': typeof CodeRoute
   '/devkit': typeof DevkitRoute
   '/holodock': typeof HolodockRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/mcp': typeof McpRoute
   '/platform': typeof PlatformRoute
   '/pod': typeof PodRoute
+  '/spatialos': typeof SpatialosRoute
   '/reserve/thanks': typeof ReserveThanksRoute
   '/studio/waitlist': typeof StudioWaitlistRoute
   '/waitlist/confirmed': typeof WaitlistConfirmedRoute
@@ -149,11 +176,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/code'
     | '/devkit'
     | '/holodock'
     | '/how-it-works'
+    | '/mcp'
     | '/platform'
     | '/pod'
+    | '/spatialos'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -165,11 +195,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/code'
     | '/devkit'
     | '/holodock'
     | '/how-it-works'
+    | '/mcp'
     | '/platform'
     | '/pod'
+    | '/spatialos'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -181,11 +214,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/code'
     | '/devkit'
     | '/holodock'
     | '/how-it-works'
+    | '/mcp'
     | '/platform'
     | '/pod'
+    | '/spatialos'
     | '/reserve/thanks'
     | '/studio/waitlist'
     | '/waitlist/confirmed'
@@ -198,11 +234,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRoute
+  CodeRoute: typeof CodeRoute
   DevkitRoute: typeof DevkitRoute
   HolodockRoute: typeof HolodockRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  McpRoute: typeof McpRoute
   PlatformRoute: typeof PlatformRoute
   PodRoute: typeof PodRoute
+  SpatialosRoute: typeof SpatialosRoute
   ReserveThanksRoute: typeof ReserveThanksRoute
   StudioWaitlistRoute: typeof StudioWaitlistRoute
   WaitlistConfirmedRoute: typeof WaitlistConfirmedRoute
@@ -228,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/code': {
+      id: '/code'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof CodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/devkit': {
       id: '/devkit'
       path: '/devkit'
@@ -249,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platform': {
       id: '/platform'
       path: '/platform'
@@ -261,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/pod'
       fullPath: '/pod'
       preLoaderRoute: typeof PodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spatialos': {
+      id: '/spatialos'
+      path: '/spatialos'
+      fullPath: '/spatialos'
+      preLoaderRoute: typeof SpatialosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reserve/': {
@@ -318,11 +378,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRoute,
+  CodeRoute: CodeRoute,
   DevkitRoute: DevkitRoute,
   HolodockRoute: HolodockRoute,
   HowItWorksRoute: HowItWorksRoute,
+  McpRoute: McpRoute,
   PlatformRoute: PlatformRoute,
   PodRoute: PodRoute,
+  SpatialosRoute: SpatialosRoute,
   ReserveThanksRoute: ReserveThanksRoute,
   StudioWaitlistRoute: StudioWaitlistRoute,
   WaitlistConfirmedRoute: WaitlistConfirmedRoute,

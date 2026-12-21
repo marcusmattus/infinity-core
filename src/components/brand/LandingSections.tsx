@@ -3,7 +3,7 @@ import { Box, Code2, Crosshair, Smartphone, type LucideIcon } from "lucide-react
 import { PodImg } from "@/components/pod/PodImg";
 import { InfinityMark } from "@/components/infinity/Wordmark";
 import { Reveal } from "@/components/infinity/Reveal";
-import { CONTACT_MAILTO, SITE } from "@/lib/site";
+import { CONTACT_MAILTO, PRODUCT_LINKS, SITE } from "@/lib/site";
 import { PhoneFrame } from "@/components/app/PhoneScreens";
 
 /* Section eyebrow: "01 — PLATFORM". Gold for the voice, blue for the device. */
@@ -53,16 +53,16 @@ export function BrandHero() {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#holodock"
+            href="#build"
             className="rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
           >
-            Meet HoloDock
+            Start building
           </a>
           <a
-            href={CONTACT_MAILTO}
+            href={PRODUCT_LINKS.buyHolodock}
             className="rounded-full border border-graphite px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-ash"
           >
-            Talk to the team
+            Buy HoloDock
           </a>
         </div>
       </div>
@@ -220,7 +220,7 @@ export function AppSection() {
       <div className="shell-brand">
         <Reveal className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
           <div>
-            <Eyebrow index="03" label="The app" />
+            <Eyebrow index="04" label="The app" />
             <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
               InfinityOS, <span className="text-gold">in your pocket.</span>
             </h2>
@@ -313,7 +313,7 @@ export function PillarsBand() {
     <section id="pillars" className="py-20 sm:py-24">
       <div className="shell-brand">
         <Reveal>
-          <Eyebrow index="04" label="Three pillars" tone="blue" />
+          <Eyebrow index="05" label="Three pillars" tone="blue" />
           <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
             From your hand to the whole city.
           </h2>
@@ -369,12 +369,63 @@ export function ContactBand() {
   );
 }
 
+const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
+  {
+    title: "Developers",
+    links: [
+      ["SpatialOS docs", "/spatialos"],
+      ["Build with code", "/code"],
+      ["MCP Gateway", "/mcp"],
+      ["Dev Kit", "/devkit"],
+    ],
+  },
+  {
+    title: "Hardware",
+    links: [
+      ["HoloDock", PRODUCT_LINKS.holodock],
+      ["HoloDock Pod", PRODUCT_LINKS.pod],
+      ["Buy HoloDock", PRODUCT_LINKS.buyHolodock],
+      ["Buy the Mat", PRODUCT_LINKS.buyMat],
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ["Platform deep dive", "/platform"],
+      ["InfinityOS app", "/app"],
+      ["Waitlist", PRODUCT_LINKS.waitlist],
+      ["Contact", CONTACT_MAILTO],
+    ],
+  },
+];
+
 export function BrandFooter() {
   return (
     <footer className="border-t border-graphite">
-      <div className="shell-brand flex flex-col gap-3 py-7 text-[0.6875rem] text-ash sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-3">
-          <InfinityMark className="h-4 w-8" />
+      <div className="shell-brand grid gap-10 py-12 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div>
+          <InfinityMark className="h-5 w-10" />
+          <p className="mt-4 max-w-xs text-[0.8125rem] leading-relaxed text-ash">
+            The human interface layer: people, AI agents and the spaces around them.
+          </p>
+        </div>
+        {FOOTER_COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <p className="label-mono text-[0.625rem] text-gold">{column.title}</p>
+            <ul className="mt-4 space-y-2.5">
+              {column.links.map(([label, href]) => (
+                <li key={label}>
+                  <a href={href} className="text-[0.8125rem] text-mist hover:text-blue-light">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="shell-brand flex flex-col gap-3 border-t border-graphite py-7 text-[0.6875rem] text-ash sm:flex-row sm:items-center sm:justify-between">
+        <p>
           {SITE.legalName} · Company no. {SITE.companyNumber} · {SITE.jurisdiction}
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
@@ -383,6 +434,21 @@ export function BrandFooter() {
           </a>
           <span>{SITE.address}</span>
         </p>
+      </div>
+      {/* Credits required by the AnimatedWebs free licence for the hero dome and Nova orb. */}
+      <div className="shell-brand flex flex-wrap gap-x-4 gap-y-1 pb-7 text-[0.6875rem] text-ash">
+        <a
+          href="https://animatedwebs.com/templates/threeui-structure-flow?ref=credit"
+          className="hover:text-blue-light"
+        >
+          Motion by AnimatedWebs
+        </a>
+        <a
+          href="https://animatedwebs.com/templates/iridescent-voice-orb?ref=credit"
+          className="hover:text-blue-light"
+        >
+          Motion by AnimatedWebs
+        </a>
       </div>
     </footer>
   );
@@ -407,7 +473,7 @@ export function WaitlistBand({ form }: { form: React.ReactNode }) {
     <section id="waitlist" className="py-20 sm:py-24">
       <div className="shell-brand grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <Reveal>
-          <Eyebrow index="05" label="Waitlist" />
+          <Eyebrow index="08" label="Waitlist" />
           <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
             Be first to hold <span className="text-gold">the light.</span>
           </h2>

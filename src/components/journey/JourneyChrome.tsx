@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { InfinityMark, Wordmark } from "@/components/infinity/Wordmark";
-import { SITE, CONTACT_MAILTO } from "@/lib/site";
+import { SITE, CONTACT_MAILTO, PRODUCT_LINKS } from "@/lib/site";
 import { CHAPTERS } from "./chapters";
 
 const NAV: Array<[string, string]> = [
-  ["HoloDock", "/holodock"],
-  ["Pod", "/pod"],
+  ["HoloDock", PRODUCT_LINKS.holodock],
+  ["Pod", PRODUCT_LINKS.pod],
   ["Dev kit", "/devkit"],
   ["App", "/app"],
 ];
@@ -43,7 +43,7 @@ export function JourneyNav() {
           ))}
         </nav>
         <a
-          href="/reserve"
+          href={PRODUCT_LINKS.buyHolodock}
           className="rounded-full bg-gold px-5 py-2.5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-gold-light"
         >
           Reserve
@@ -88,12 +88,12 @@ export function ChapterRail({ current }: { current: number }) {
 }
 
 const FOOTER_LINKS: Array<[string, string]> = [
-  ["HoloDock", "/holodock"],
-  ["Pod", "/pod"],
+  ["HoloDock", PRODUCT_LINKS.holodock],
+  ["Pod", PRODUCT_LINKS.pod],
   ["Dev kit", "/devkit"],
   ["App", "/app"],
-  ["Waitlist", "/waitlist"],
-  ["Reserve", "/reserve"],
+  ["Waitlist", PRODUCT_LINKS.waitlist],
+  ["Reserve", PRODUCT_LINKS.buyHolodock],
 ];
 
 export function JourneyFooter() {
