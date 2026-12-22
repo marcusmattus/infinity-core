@@ -463,7 +463,7 @@ const STEPS: Array<[string, string]> = [
     "Hold a unit",
     "Optional, and separate from the list: a refundable deposit holds a HoloDock from the first run.",
   ],
-  ["Hear first", "Dev kit timing, the SpatialOS SDK and the MCP Gateway — before anyone else."],
+  ["Hear first", "HoloDock and HoloDock Pod timing, and city pilot news — before anyone else."],
 ];
 
 export function WaitlistBand({ form }: { form: React.ReactNode }) {

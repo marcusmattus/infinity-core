@@ -6,7 +6,7 @@ import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
 
 const TITLE = "Join the HoloDock waitlist — InfinityID Labs";
 const DESCRIPTION =
-  "Hear when the HoloDock dev kit, the SpatialOS SDK and the MCP Gateway open up, Double opt-in, unsubscribe in one click.";
+  "Hear when HoloDock and HoloDock Pod open for orders, and when the spatial city takes its next step. Double opt-in, unsubscribe in one click.";
 
 export const Route = createFileRoute("/waitlist/")({
   head: () => ({
@@ -21,9 +21,9 @@ export const Route = createFileRoute("/waitlist/")({
 });
 
 const PROMISES: Array<[string, string]> = [
-  ["Dev kit", "You hear before general availability, with the hardware timeline as it firms up."],
-  ["SpatialOS SDK", "Simulator access first, so you can build before a dock reaches your desk."],
-  ["MCP Gateway", "Connection details when the gateway opens to servers outside InfinityID."],
+  ["HoloDock", "You hear before general availability, with the timeline as it firms up."],
+  ["HoloDock Pod", "When the standalone Pod opens for orders, and what ships in the box."],
+  ["The spatial city", "Real news from the city pilots as they move from plan to street."],
 ];
 
 function WaitlistPage() {
@@ -46,9 +46,9 @@ function WaitlistPage() {
                 <span className="text-gold">it actually ships.</span>
               </h1>
               <p className="mt-8 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground">
-                No drip sequence and no weekly newsletter. Three things get a mail: the dev kit, the
-                SDK, and the MCP Gateway opening up. Want a unit from the first run? Hold one
-                separately on the{" "}
+                No drip sequence and no weekly newsletter. Three things get a mail: HoloDock,
+                HoloDock Pod, and the spatial city taking its next step. Want a unit from the first
+                run? Hold one separately on the{" "}
                 <a href="/reserve" className="text-blue-light hover:underline">
                   reserve page
                 </a>

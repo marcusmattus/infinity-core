@@ -146,7 +146,7 @@ function Confirmed() {
       <WaitlistOutcome
         eyebrow="You're on the list"
         title={`#${standing.position.toLocaleString("en-GB")} of ${standing.total.toLocaleString("en-GB")}`}
-        body={`${referrals} First units and first SDK seats go out in queue order, and people with more confirmed referrals go first. Share your link: a friend counts once they confirm their own address.`}
+        body={`${referrals} First units go out in queue order, and people with more confirmed referrals go first. Share your link: a friend counts once they confirm their own address.`}
         actions={[
           { label: "Reserve a unit", href: "/reserve", primary: true },
           { label: "Explore the HoloDock", href: "/holodock" },

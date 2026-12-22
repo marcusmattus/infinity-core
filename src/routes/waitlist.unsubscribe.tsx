@@ -28,7 +28,7 @@ function Unsubscribe() {
         <WaitlistOutcome
           eyebrow="Unsubscribe"
           title="Stop these emails?"
-          body="One click and we stop mailing you about the dev kit, the SDK and the MCP Gateway. Your address stays on file only so we do not mail it again."
+          body="One click and we stop mailing you about HoloDock, HoloDock Pod and the spatial city. Your address stays on file only so we do not mail it again."
         >
           {token ? (
             <form method="post" action="/api/waitlist/unsubscribe" className="flex flex-wrap gap-2">
