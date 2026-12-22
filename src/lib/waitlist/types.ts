@@ -15,10 +15,12 @@ export type Persona = (typeof PERSONAS)[number];
 export const DEPLOYMENTS = ["mobile", "holographic-web", "wearable"] as const;
 export type Deployment = (typeof DEPLOYMENTS)[number];
 
+// The stored keys predate the current labels: "mcp-sdk" rows now read as the
+// Pod and "app-dev" rows as the city. Keep the keys; the database checks them.
 export const PERSONA_LABELS: Record<Persona, string> = {
-  hardware: "Hardware",
-  "mcp-sdk": "MCP SDK",
-  "app-dev": "Openware",
+  hardware: "HoloDock",
+  "mcp-sdk": "Pod",
+  "app-dev": "City",
   unspecified: "Not said",
 };
 
