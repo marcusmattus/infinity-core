@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check, Copy, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, Copy, ShieldCheck, Smartphone } from "lucide-react";
 import { getStoreOffers, type StoreOffer } from "@/lib/store.functions";
 import { PodImg } from "@/components/pod/PodImg";
 import { PhoneFrame } from "@/components/app/PhoneScreens";
@@ -319,7 +319,7 @@ function DepositChapter({
         Hold a device from the first run.
       </h2>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
         <DepositCard
           image={
             <PodImg
@@ -370,21 +370,6 @@ function DepositChapter({
             Mat, special add-on
           </a>
         </DepositCard>
-
-        <DepositCard
-          image={<TerminalArt />}
-          kind="Software"
-          name="SpatialOS Dev Kit"
-          line="SDK access starts before hardware ships, on the SpatialOS simulator."
-          price="Start building today"
-        >
-          <a
-            href="/devkit"
-            className="inline-flex h-11 items-center rounded-full border border-graphite px-5 text-sm font-semibold text-blue-light transition-colors hover:border-blue-light"
-          >
-            Open the dev kit
-          </a>
-        </DepositCard>
       </div>
 
       <ul className="mt-8 flex flex-col gap-3 text-sm text-mist sm:flex-row sm:flex-wrap sm:gap-x-8">
@@ -428,34 +413,6 @@ function DepositCard({
         <div className="mt-auto flex flex-col items-start pt-6">{children}</div>
       </div>
     </article>
-  );
-}
-
-/** The dev kit card's picture: the simulator in a terminal. */
-function TerminalArt() {
-  return (
-    <div
-      aria-hidden
-      className="relative aspect-[4/3] overflow-hidden border-b border-graphite bg-void p-5 font-mono text-[0.75rem] leading-relaxed"
-    >
-      <div className="mb-4 flex gap-1.5">
-        <span className="size-2.5 rounded-full bg-graphite" />
-        <span className="size-2.5 rounded-full bg-graphite" />
-        <span className="size-2.5 rounded-full bg-graphite" />
-      </div>
-      <p className="text-ash">
-        <span className="text-blue-light">$</span> spatialos sim start
-      </p>
-      <p className="text-ash">› dock: simulated (USB-C)</p>
-      <p className="text-ash">› scene: desk · 3 anchors</p>
-      <p className="text-mist">
-        <Check className="mr-1 inline size-3 text-blue-light" />
-        session live on :4317
-      </p>
-      <p className="mt-2 text-ash">
-        <span className="text-blue-light">$</span> <span className="soft-pulse">▍</span>
-      </p>
-    </div>
   );
 }
 

@@ -5,23 +5,8 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import {
-  Cable,
-  Code2,
-  Eye,
-  Hand,
-  KeyRound,
-  Mic,
-  Play,
-  Radio,
-  ShieldCheck,
-  Smartphone,
-  Wand2,
-  Wifi,
-  type LucideIcon,
-} from "lucide-react";
+import { Eye, Hand, KeyRound, Play, ShieldCheck, Wand2, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/infinity/Reveal";
-import { PhoneFrame } from "@/components/app/PhoneScreens";
 import { StructureFlow } from "@/components/motion/StructureFlow";
 import { NovaOrb } from "@/components/motion/NovaOrb";
 import { PRODUCT_LINKS } from "@/lib/site";
@@ -90,10 +75,10 @@ export function DomeHero() {
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#build"
+            href="/how-it-works"
             className="rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
           >
-            Start building
+            See how it works
           </a>
           <a
             href={PRODUCT_LINKS.buyHolodock}
@@ -209,13 +194,13 @@ export function NovaSection() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
-              href="/devkit"
+              href="/how-it-works"
               className="rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-void transition-colors hover:bg-mist"
             >
-              Try Nova's tools in the Dev Kit
+              See Nova in HoloDock
             </a>
             <a
-              href="/mcp"
+              href="#explainer"
               className="inline-flex items-center gap-2 rounded-full border border-graphite px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-blue-light"
             >
               <span aria-hidden className="flex h-3.5 items-end gap-[2px]">
@@ -227,7 +212,7 @@ export function NovaSection() {
                   />
                 ))}
               </span>
-              How the tools connect
+              See it in the city
             </a>
           </div>
         </div>
@@ -281,104 +266,6 @@ export function NovaSection() {
             </article>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------- connect to InfinityOS */
-
-const WAYS: Array<{ icon: LucideIcon; title: string; how: string; status: string }> = [
-  {
-    icon: Smartphone,
-    title: "InfinityOS app",
-    how: "Your phone is the hub: identity, permissions and your agents live here.",
-    status: "iPhone first",
-  },
-  {
-    icon: Cable,
-    title: "HoloDock over USB-C",
-    how: "Dock the phone. The phone keeps the compute; HoloDock adds the light field.",
-    status: "First run",
-  },
-  {
-    icon: Wifi,
-    title: "Pod over Wi-Fi",
-    how: "The standalone Pod pairs once from the app, then runs on its own.",
-    status: "First run",
-  },
-  {
-    icon: Radio,
-    title: "Bluetooth pairing",
-    how: "Tap to pair new devices and sensors in the room, with a code on both screens.",
-    status: "Planned",
-  },
-  {
-    icon: Mic,
-    title: "Voice",
-    how: "“Nova, …” from across the room. Push-to-talk on the phone when you want quiet.",
-    status: "Planned",
-  },
-  {
-    icon: Code2,
-    title: "SDK and MCP",
-    how: "Developers connect apps, agents and MCP servers through the Gateway.",
-    status: "Preview",
-  },
-];
-
-export function ConnectSection() {
-  return (
-    <section id="app" className="py-20 sm:py-24">
-      <div className="shell-brand grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-        <Reveal>
-          <Eyebrow index="03" label="The app" />
-          <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
-            Six ways into <span className="text-gold">InfinityOS.</span>
-          </h2>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-ash">
-            The InfinityOS app is where it starts. From there you connect hardware, rooms, your
-            voice and your own code.
-          </p>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {WAYS.map(({ icon: Icon, title, how, status }) => (
-              <li key={title} className="rounded-[18px] border border-graphite bg-carbon p-5">
-                <div className="flex items-center justify-between">
-                  <Icon className="size-5 text-gold" strokeWidth={1.5} />
-                  <span className="label-mono text-[0.5625rem] text-ash">{status}</span>
-                </div>
-                <h3 className="mt-4 text-sm font-bold">{title}</h3>
-                <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ash">{how}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="/app"
-              className="rounded-full bg-gold px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
-            >
-              How the app works
-            </a>
-            <a
-              href="#waitlist"
-              className="rounded-full border border-graphite px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-ash"
-            >
-              Get early access
-            </a>
-          </div>
-          <p className="mt-5 text-xs text-ash">
-            App screens are design mockups. InfinityOS is not in the app stores yet.
-          </p>
-        </Reveal>
-
-        <Reveal className="relative flex items-end justify-center gap-5" delay={80}>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-[10%] top-[15%] bottom-[5%] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold-deep)_30%,transparent),transparent)] blur-2xl"
-          />
-          <PhoneFrame screen="pair" width={240} className="relative" />
-          <PhoneFrame screen="voice" width={220} className="relative mb-10 hidden sm:block" />
-        </Reveal>
       </div>
     </section>
   );

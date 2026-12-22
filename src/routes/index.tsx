@@ -6,9 +6,8 @@ import {
   PlatformSection,
   WaitlistBand,
 } from "@/components/brand/LandingSections";
-import { BuildSection, HardwareSection } from "@/components/brand/HubSections";
+import { HardwareSection } from "@/components/brand/HubSections";
 import {
-  ConnectSection,
   DomeHero,
   ExplainerScroll,
   NovaSection,
@@ -18,7 +17,7 @@ import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
 
 const TITLE = "InfinityID Labs — the interface leaves the screen";
 const DESCRIPTION =
-  "InfinityID Labs builds SpatialOS and Nova, the agent inside it. Read the docs, build with code and MCP, try the dev kit, see the smart city and healthcare plans, or buy HoloDock.";
+  "InfinityID Labs builds SpatialOS and Nova, the agent inside it. See how HoloDock and HoloDock Pod work, explore the spatial city, and join the waitlist.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,9 +41,7 @@ function Index() {
         <DomeHero />
         <PlatformSection />
         <NovaSection />
-        <ConnectSection />
         <ExplainerScroll />
-        <BuildSection />
         <HardwareSection />
         <RoadmapSection />
         <WaitlistBand form={<WaitlistForm source="waitlist" />} />

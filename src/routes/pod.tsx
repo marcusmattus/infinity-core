@@ -96,7 +96,7 @@ function PodPage() {
         <PodOpenQuestions />
         <PodCta />
       </main>
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

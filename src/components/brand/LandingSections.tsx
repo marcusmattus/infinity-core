@@ -53,10 +53,10 @@ export function BrandHero() {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#build"
+            href="/how-it-works"
             className="rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-void transition-colors hover:bg-gold-light"
           >
-            Start building
+            See how it works
           </a>
           <a
             href={PRODUCT_LINKS.buyHolodock}
@@ -371,12 +371,11 @@ export function ContactBand() {
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
-    title: "Developers",
+    title: "Explore",
     links: [
-      ["SpatialOS docs", "/spatialos"],
-      ["Build with code", "/code"],
-      ["MCP Gateway", "/mcp"],
-      ["Dev Kit", "/devkit"],
+      ["How it works", "/how-it-works"],
+      ["The spatial city", "/#explainer"],
+      ["Roadmap", "/#roadmap"],
     ],
   },
   {
@@ -391,7 +390,6 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> =
   {
     title: "Company",
     links: [
-      ["Platform deep dive", "/platform"],
       ["InfinityOS app", "/app"],
       ["Waitlist", PRODUCT_LINKS.waitlist],
       ["Contact", CONTACT_MAILTO],

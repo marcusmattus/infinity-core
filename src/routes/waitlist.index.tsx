@@ -84,7 +84,7 @@ function WaitlistPage() {
         </section>
       </main>
 
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

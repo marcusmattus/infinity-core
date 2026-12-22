@@ -5,11 +5,10 @@ import { PRODUCT_LINKS } from "@/lib/site";
 
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/#platform", label: "Platform" },
-  { href: "/spatialos", label: "SpatialOS" },
-  { href: "/code", label: "Code" },
-  { href: "/mcp", label: "MCP" },
-  { href: "/devkit", label: "Dev Kit" },
+  { href: "/#explainer", label: "City" },
   { href: PRODUCT_LINKS.holodock, label: "HoloDock" },
+  { href: PRODUCT_LINKS.pod, label: "Pod" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/#company", label: "Company" },
 ];
 

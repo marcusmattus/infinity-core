@@ -54,7 +54,7 @@ function Unsubscribe() {
           )}
         </WaitlistOutcome>
       </main>
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }
