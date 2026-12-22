@@ -18,11 +18,11 @@ import {
   type Segment,
 } from "@/lib/waitlist/types";
 
-const PLACEHOLDER = `The dev kit has a date.
+const PLACEHOLDER = `HoloDock has a date.
 
 ## What ships first
-- HoloDock dev kit, 200 units, shipping from March.
-- SpatialOS simulator access on the same day.
+- HoloDock, first-run units, in queue order.
+- HoloDock Pod right behind it.
 
 Full detail on the site: [read the update](https://www.infinityidlabs.xyz/holodock)`;
 
@@ -107,7 +107,7 @@ export function BroadcastComposer({ token, onSent }: { token: string; onSent: ()
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             maxLength={200}
-            placeholder="The dev kit has a date"
+            placeholder="HoloDock has a date"
             className="mt-3 h-11 w-full border border-input bg-background px-4 text-sm outline-none focus:border-electric"
           />
         </label>

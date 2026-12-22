@@ -146,15 +146,15 @@ export function welcomeEmail(
   const place = position ? `You are **#${position.toLocaleString("en-GB")}** in the queue.` : null;
   const lines = [
     ...(place ? [place] : []),
-    "First units and first SDK seats go out in queue order. People with more confirmed referrals go first, so the fastest way up is to share your link:",
+    "First units go out in queue order. People with more confirmed referrals go first, so the fastest way up is to share your link:",
     `[${shareUrl}](${shareUrl})`,
     "A friend counts once they confirm their own address. You can check your place any time on [your status page](" +
       statusHref +
       ").",
     "What you will hear about, and nothing else:",
-    "- **Dev kit** — before general availability, with the hardware timeline as it firms up.",
-    "- **SpatialOS SDK** — simulator access first, so you can build before a dock reaches your desk.",
-    "- **MCP Gateway** — connection details when it opens to outside servers.",
+    "- **HoloDock** — before general availability, with the timeline as it firms up.",
+    "- **HoloDock Pod** — when the standalone Pod opens for orders, and what ships in the box.",
+    "- **The spatial city** — real news from the city pilots as they move from plan to street.",
   ];
 
   return {
