@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { PRODUCT_LINKS } from "@/lib/site";
 import { Layers, RotateCcw, RotateCw, Scan, Shrink } from "lucide-react";
 import {
   HOLODOCK_PARTS,
@@ -196,7 +197,7 @@ export function HoloDockExplorer() {
                 and the InfinityID Agent Kernel.
               </p>
               <a
-                href="/platform#device"
+                href={PRODUCT_LINKS.holodock}
                 className="label-mono mt-4 inline-flex items-center gap-2 text-electric"
               >
                 Learn more about HoloDock <span aria-hidden>→</span>
@@ -420,7 +421,7 @@ function PartList() {
       </ul>
       <div className="shrink-0 border-t border-border px-5 py-4">
         <a
-          href="/platform#device"
+          href={PRODUCT_LINKS.holodock}
           className="label-mono flex items-center justify-between border border-border px-4 py-3 text-steel transition-colors hover:border-electric hover:text-electric"
         >
           See all specifications <span aria-hidden>→</span>

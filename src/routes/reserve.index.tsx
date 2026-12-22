@@ -111,7 +111,7 @@ function ReservePage() {
         </section>
       </main>
 
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

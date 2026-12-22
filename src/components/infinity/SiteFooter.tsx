@@ -6,25 +6,17 @@ const columns: Array<{ title: string; items: Array<{ label: string; href: string
     title: "Device",
     items: [
       { label: "HoloDock", href: "/holodock" },
-      { label: "Interactive teardown", href: "/holodock" },
-      { label: "Specifications", href: "#device" },
-      { label: "Optical modules", href: "#device" },
+      { label: "Interactive teardown", href: "/holodock#explorer" },
+      { label: "HoloDock Pod", href: "/pod" },
+      { label: "How it works", href: "/how-it-works" },
     ],
   },
   {
-    title: "Platform",
+    title: "Explore",
     items: [
-      { label: "SpatialOS", href: "#stack" },
-      { label: "Openware", href: "#openware" },
-      { label: "Signal path", href: "#stack" },
-    ],
-  },
-  {
-    title: "Developers",
-    items: [
-      { label: "Camera MCP server", href: "#mcp" },
-      { label: "Spatial SDK", href: "#mcp" },
-      { label: "Request access", href: "#access" },
+      { label: "The spatial city", href: "/#explainer" },
+      { label: "Nova", href: "/#nova" },
+      { label: "Roadmap", href: "/#roadmap" },
     ],
   },
   {
@@ -33,19 +25,12 @@ const columns: Array<{ title: string; items: Array<{ label: string; href: string
       { label: "Home", href: "/" },
       { label: "Waitlist", href: "/waitlist" },
       { label: "Reserve a HoloDock", href: "/reserve" },
-      { label: "Principles", href: "#pillars" },
-      { label: "The gap", href: "#thesis" },
-      { label: "Voice interface", href: "#voice" },
     ],
   },
 ];
 
-/**
- * `base` prefixes the in-page anchors so the footer also works from routes
- * other than the index — pass "/" there, leave it empty on the index itself so
- * the links stay same-page scrolls.
- */
-export function SiteFooter({ base = "" }: { base?: string }) {
+/** The footer the routes outside the index share. Every link is a full path. */
+export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden">
       <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-30" aria-hidden />
@@ -58,7 +43,7 @@ export function SiteFooter({ base = "" }: { base?: string }) {
           </h2>
         </div>
 
-        <div className="mt-20 grid gap-10 border-t border-border pt-12 md:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-20 grid gap-10 border-t border-border pt-12 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Wordmark markClassName="h-5 w-10" />
             <p className="label-mono mt-6 max-w-[15rem] text-steel">
@@ -75,7 +60,7 @@ export function SiteFooter({ base = "" }: { base?: string }) {
                 {column.items.map((item) => (
                   <li key={item.label}>
                     <a
-                      href={item.href.startsWith("/") ? item.href : `${base}${item.href}`}
+                      href={item.href}
                       className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}

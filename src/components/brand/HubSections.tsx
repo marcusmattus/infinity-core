@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-import { DEV_CARDS } from "@/components/brand/devCards";
 import { PodImg } from "@/components/pod/PodImg";
 import { Reveal } from "@/components/infinity/Reveal";
 import { PRODUCT_LINKS } from "@/lib/site";
@@ -18,58 +16,6 @@ function Eyebrow({
     <p className={`label-mono ${tone === "gold" ? "text-gold" : "text-blue-light"}`}>
       {index} — {label}
     </p>
-  );
-}
-
-/* ------------------------------------------------------------- developers */
-
-export function BuildSection() {
-  return (
-    <section id="build" className="py-20 sm:py-24">
-      <div className="shell-brand">
-        <Reveal className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-          <div>
-            <Eyebrow index="05" label="Developers" tone="blue" />
-            <h2 className="display-tight mt-5 text-[2.25rem] sm:text-[2.75rem]">
-              Build for the space <span className="text-gold">around you.</span>
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-ash lg:justify-self-end">
-            Docs, code, the MCP Gateway and a simulator you can run today. Everything here is a
-            developer preview: APIs are proposed and may change before the first HoloDock ships.
-          </p>
-        </Reveal>
-
-        <Reveal className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" delay={80}>
-          {DEV_CARDS.map(({ href, title, kicker, body, icon: Icon, bullets }) => (
-            <a
-              key={href}
-              href={href}
-              className="group flex flex-col rounded-[22px] border border-graphite bg-carbon p-6 transition-colors hover:border-blue-light"
-            >
-              <span className="flex items-center justify-between">
-                <span className="flex size-9 items-center justify-center rounded-[10px] bg-blue text-white">
-                  <Icon className="size-4" />
-                </span>
-                <span className="label-mono text-[0.5625rem] text-ash">{kicker}</span>
-              </span>
-              <h3 className="mt-6 flex items-center gap-1.5 text-base font-bold tracking-tight">
-                {title}
-                <ArrowUpRight className="size-4 text-blue-light transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </h3>
-              <p className="mt-2 text-[0.8125rem] leading-relaxed text-ash">{body}</p>
-              <ul className="mt-5 space-y-1.5 border-t border-graphite pt-4">
-                {bullets.map((item) => (
-                  <li key={item} className="font-mono text-[0.6875rem] text-mist">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </a>
-          ))}
-        </Reveal>
-      </div>
-    </section>
   );
 }
 

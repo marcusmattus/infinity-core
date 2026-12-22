@@ -34,7 +34,7 @@ function Unsubscribed() {
           ]}
         />
       </main>
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

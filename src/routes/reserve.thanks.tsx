@@ -30,7 +30,7 @@ function Thanks() {
           ]}
         />
       </main>
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

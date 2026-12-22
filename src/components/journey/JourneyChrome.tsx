@@ -6,7 +6,6 @@ import { CHAPTERS } from "./chapters";
 const NAV: Array<[string, string]> = [
   ["HoloDock", PRODUCT_LINKS.holodock],
   ["Pod", PRODUCT_LINKS.pod],
-  ["Dev kit", "/devkit"],
   ["App", "/app"],
 ];
 
@@ -90,7 +89,6 @@ export function ChapterRail({ current }: { current: number }) {
 const FOOTER_LINKS: Array<[string, string]> = [
   ["HoloDock", PRODUCT_LINKS.holodock],
   ["Pod", PRODUCT_LINKS.pod],
-  ["Dev kit", "/devkit"],
   ["App", "/app"],
   ["Waitlist", PRODUCT_LINKS.waitlist],
   ["Reserve", PRODUCT_LINKS.buyHolodock],

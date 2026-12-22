@@ -126,10 +126,10 @@ function Confirmed() {
         <WaitlistOutcome
           eyebrow="Confirmed"
           title="You're on the list."
-          body="Nothing else to do. You will hear from us when the dev kit, the SDK or the MCP Gateway opens up — and from nobody else."
+          body="Nothing else to do. You will hear from us when HoloDock and HoloDock Pod are ready to ship — and from nobody else."
           actions={[
             { label: "Explore the HoloDock", href: "/holodock", primary: true },
-            { label: "Start building", href: "/platform#build" },
+            { label: "How it works", href: "/how-it-works" },
           ]}
         />
       </Page>
@@ -165,7 +165,7 @@ function Page({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <PageHeader cta={{ label: "Explore the device", href: "/holodock" }} />
       <main className="pt-16">{children}</main>
-      <SiteFooter base="/platform" />
+      <SiteFooter />
     </div>
   );
 }

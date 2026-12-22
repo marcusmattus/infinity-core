@@ -100,16 +100,16 @@ export function HoloDockScrollScene() {
       {phase === "activating" && (
         <div className="pointer-events-auto mt-6 flex flex-wrap gap-2 sm:mt-7">
           <a
-            href="/platform#spatialos"
+            href="/how-it-works"
             className="label-mono border border-border bg-background/70 px-4 py-2.5 text-steel backdrop-blur-sm transition-colors hover:border-electric hover:text-electric"
           >
-            Open SpatialOS
+            How it works
           </a>
           <a
-            href="/platform#mcp-gateway"
+            href="/pod"
             className="label-mono border border-border bg-background/70 px-4 py-2.5 text-steel backdrop-blur-sm transition-colors hover:border-electric hover:text-electric"
           >
-            MCP Gateway
+            Meet the Pod
           </a>
         </div>
       )}
